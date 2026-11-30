@@ -45,7 +45,7 @@ In the steady state, `K/Y = gamma / (r + delta)` exactly, from the firm's first-
 
 ## Household wealth
 
-Household wealth is 5.47 times GDP in the model against 3.69 in the national accounts (excluding land). In the model, household wealth is the domestic capital stock plus the domestically held share of government debt, so the high `K/Y`, combined with Japan's debt, carries through. Whether the remaining gap reflects the treatment of foreign assets or of pension wealth is an open question.
+Household wealth is 5.67 times GDP in the model against 3.69 in the national accounts (excluding land). In the model, household wealth is the domestic capital stock plus the domestically held share of government debt, so the high `K/Y`, combined with Japan's debt, carries through. Whether the remaining gap reflects the treatment of foreign assets or of pension wealth is an open question.
 
 ## The debt path along the transition
 
