@@ -8,6 +8,13 @@ that have not started drawing: model age index 43 and below in 2025
 (``max_age_at_start`` = 63 in OG-Core's numbering, where the baseline first pays
 at index 44). Reuses the saved baselines and their initial wealth.
 
+In OG-Core's US-style formula each benefit is theta_j times the current wage,
+with theta_j computed from the scenario's own steady-state earnings, so a later
+pension age also changes the pensions of people already retired. With
+``--hold-theta`` the age-70 reform is solved again with
+``replacement_rate_adjust`` = baseline theta / reform theta, which keeps the
+benefit factor at its baseline level (output ogjpn_ra_tpi_70_gf_theta).
+
 Usage:
   OGJPN_RUN_DIR=~/ageing-lab/output/runs PYTHONPATH=~/OG-JPN \
     python scripts/grandfather_experiment.py
@@ -16,6 +23,9 @@ ogjpn_closure_age70_gf}.
 """
 
 import os
+import sys
+
+import numpy as np
 
 from closure_experiment import CLOSURE
 from dask.distributed import Client, LocalCluster
@@ -45,7 +55,16 @@ def main():
         p0 = Specifications(baseline=True, num_workers=2)
         p0.update_specifications({"start_year": START_YEAR})
         calibrated = calibrate.Calibration(p0, use_demographics=True).get_dict()
-        for name, base, age, extra in RUNS:
+        runs = RUNS
+        if "--hold-theta" in sys.argv:
+            theta = {
+                d: np.ravel(utils.safe_read_pickle(os.path.join(_RUN, d, "SS", "SS_vars.pkl"))["theta"])
+                for d in ("ogjpn_ra_tpi_65", "ogjpn_ra_tpi_70")
+            }
+            factor = (theta["ogjpn_ra_tpi_65"] / theta["ogjpn_ra_tpi_70"]).tolist()
+            print("replacement_rate_adjust", factor, flush=True)
+            runs = [("ogjpn_ra_tpi_70_gf_theta", "ogjpn_ra_tpi_65", 70, {"replacement_rate_adjust": [factor]})]
+        for name, base, age, extra in runs:
             base_dir = os.path.join(_RUN, base)
             base_p = utils.safe_read_pickle(os.path.join(base_dir, "model_params.pkl"))
             p = Specifications(baseline=False, num_workers=2)
