@@ -59,10 +59,13 @@ def get_macro_params(income_tax="progressive", pension="japan"):
     macro_parameters["gamma"] = [0.43]
 
     # Government-debt-to-GDP ratio. Japan's gross general government debt is
-    # 214.5% of GDP in 2024 (IMF WEO, GGXWDG_NGDP) -- so extreme that it
-    # exceeds OG-Core's built-in maximum for this parameter (200%), so we
-    # use the cap, 2.0. (Japan's NET debt, ~1.3-1.6x GDP, would sit inside
-    # the range; gross-at-the-cap reflects Japan's headline burden.)
+    # about 2.14 times GDP in 2024 (IMF WEO, GGXWDG_NGDP; 214.5 in the vintage
+    # first used here, 213.6 in a later vintage). OG-Core caps the STARTING
+    # ratio, initial_debt_ratio, at 2.0, so the transition starts at 2.0. The
+    # steady-state ratio, debt_ratio_ss, may go up to 5.0 in OG-Core; we set it
+    # to 2.0 as well, a choice (debt stabilized near today's level), not a
+    # software limit. scripts/sensitivity_ss.py tests 1.5 and 2.5. (Japan's
+    # NET debt is roughly 1.3-1.6 times GDP.)
     #
     # Two separate parameters matter here and both must be set. debt_ratio_ss
     # is the ratio the STEADY STATE holds; initial_debt_ratio is the ratio
