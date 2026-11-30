@@ -41,8 +41,10 @@ from ogjpn.constants import START_YEAR
 # runs complete (this mirrors OG-Core's own test configuration).
 TPI.ENFORCE_SOLUTION_CHECKS = False
 
-BASE_DIR = "/tmp/ogjpn_rr_tpi_100"
-REFORM_DIRS = {0.90: "/tmp/ogjpn_rr_tpi_90", 0.80: "/tmp/ogjpn_rr_tpi_80"}
+# Output root; set OGJPN_RUN_DIR to keep runs somewhere durable (default /tmp).
+_RUN = os.environ.get("OGJPN_RUN_DIR", "/tmp")
+BASE_DIR = _RUN + "/ogjpn_rr_tpi_100"
+REFORM_DIRS = {0.90: _RUN + "/ogjpn_rr_tpi_90", 0.80: _RUN + "/ogjpn_rr_tpi_80"}
 HORIZONS = [0, 1, 5, 10, 20]
 AGGS = ["Y", "C", "K", "L"]
 
