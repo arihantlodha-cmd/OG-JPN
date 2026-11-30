@@ -16,7 +16,7 @@ pension age also changes the pensions of people already retired. With
 benefit factor at its baseline level (output ogjpn_ra_tpi_70_gf_theta).
 
 Usage:
-  OGJPN_RUN_DIR=~/ageing-lab/output/runs PYTHONPATH=~/OG-JPN \
+  OGJPN_RUN_DIR=~/ageing-lab/output/runs PYTHONPATH=~/OG-Core-runs:~/OG-JPN \
     python scripts/grandfather_experiment.py
 Outputs go to $OGJPN_RUN_DIR/{ogjpn_ra_tpi_68_gf,ogjpn_ra_tpi_70_gf,
 ogjpn_closure_age70_gf}.
