@@ -14,7 +14,7 @@ transition runs the same fiscal policy as the steady state it converges to
 (see ogjpn/macro_params.py). By default it starts from Japan's observed
 initial wealth distribution (--initial-wealth data, ogjpn/wealth.py).
 
-The resource constraint holds to below 1e-6 except in two single periods:
+The resource constraint holds to within about 1.5e-6 of GDP (and below 1e-6 in most periods) except in two single periods:
 t=2 (~1.5e-3, from an off-by-one in OG-Core's population projection;
 fixed by OG-Core PR #1295) and t=120 (~1.2e-3, where OG-Core freezes the
 population at fixper = 1.5*S before Japan's has converged; OG-Core issue
