@@ -11,7 +11,7 @@ Real Japan demographics (UN, code 392). Percent change vs the 10% baseline trans
 | +0 | +0.05 | -1.34 | +0.01 | +0.09 | 0.318 -> 0.330 |
 | +1 | +0.11 | -1.35 | +0.11 | +0.11 | 0.317 -> 0.330 |
 | +5 | +0.35 | -1.35 | +0.58 | +0.18 | 0.316 -> 0.328 |
-| +10 | +0.73 | -1.33 | +1.34 | +0.28 | 0.316 -> 0.328 |
+| +10 | +0.74 | -1.33 | +1.34 | +0.28 | 0.316 -> 0.328 |
 | +20 | +1.89 | -1.32 | +3.63 | +0.59 | 0.315 -> 0.326 |
 
 ### 10% to 15%
@@ -33,7 +33,7 @@ Real Japan demographics (UN, code 392). Percent change vs the 10% baseline trans
 |---|---|---|---|
 | Total tax revenue ($REV_t$) | 13.1% of GDP (¥78 tn) | 12.5% of GDP (¥75 tn) | 12.0% of GDP (¥71 tn) |
 | GDP ($Y_t$) | 3.2% of GDP (¥19 tn) | 3.0% of GDP (¥18 tn) | 2.8% of GDP (¥17 tn) |
-| Consumption ($C_t$) | -9.0% of GDP (¥-54 tn) | -8.7% of GDP (¥-52 tn) | -8.3% of GDP (¥-49 tn) |
+| Consumption ($C_t$) | -9.0% of GDP (¥-54 tn) | -8.6% of GDP (¥-51 tn) | -8.3% of GDP (¥-49 tn) |
 
 **10% to 15%** (share of first-year GDP and trillion yen at FY2023 GDP):
 

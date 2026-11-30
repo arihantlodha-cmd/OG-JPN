@@ -3,8 +3,8 @@ Alternative fiscal closure: what if the government spends what a reform saves?
 
 The default OG-Core closure holds government purchases at a fixed share of
 GDP for the first tG1 = 20 years, so a reform's fiscal gain pays down debt.
-Here the debt-stabilising rule for purchases is active from year 0
-(tG1 = 0): purchases adjust from the start to steer debt toward its target,
+Here the debt-stabilising rule for purchases is active from the start
+(tG1 = 0): purchases adjust from the second year to steer debt toward its target,
 so the fiscal gain is mostly spent on purchases rather than used to cut debt.
 
 Solves a baseline and three reforms (pension age 70, consumption tax 12%,
