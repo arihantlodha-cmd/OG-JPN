@@ -52,6 +52,9 @@ GRID = [
     # Pension generosity in the baseline calibration (+/-10% on benefits);
     # the rr90 reform is then applied relative to this baseline level.
     ("replacement_rate_adjust", 1.0, 0.9, 1.1),
+    # Foreign share of new government debt. Default 0.4 is OG-Core's; foreign
+    # investors held about 12% of JGBs at end-2024 (MOF, from BOJ Flow of Funds).
+    ("zeta_D", 0.4, 0.12, 0.25),
 ]
 
 REFORMS = [
@@ -69,6 +72,8 @@ def _param_value(key, value):
     if key == "beta_annual":
         return [value] * J
     if key == "gamma":
+        return [value]
+    if key == "zeta_D":
         return [value]
     if key == "replacement_rate_adjust":
         return [[value]]
