@@ -20,7 +20,7 @@ Full model runs are not part of the tests; they take from minutes to hours.
 - One change per pull request, with a test where the change can be tested.
 - Every new calibration number needs a public source in the code or documentation.
 - Say what you ran and what changed in the results.
-- If you used AI tools, say which and for what. You are responsible for checking what you submit.
+- You are responsible for checking what you submit.
 
 ## Known gaps where help is most useful
 Japanese estimates of earnings profiles and household preference weights (currently OG-Core defaults), spousal and
