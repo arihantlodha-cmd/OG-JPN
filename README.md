@@ -11,7 +11,7 @@
 An overlapping-generations model of Japanese fiscal policy, built on
 [OG-Core](https://github.com/PSLmodels/OG-Core). OG-JPN is a country
 calibration of OG-Core, in the same family as OG-USA, OG-UK, OG-BRA, and
-OG-THA. To our knowledge it is the first open-source OG model of Japan.
+OG-THA. An earlier repository, [OpenSourceEcon/OG-JPN](https://github.com/OpenSourceEcon/OG-JPN) (commits by Richard Evans and Adam Oppenheimer, 2019 to 2020), began an OG calibration for Japan from the OG-USA code and added Japanese demographic data. This project is a different code base, built on the OG-Core package.
 
 Japan is an unusually important case for this class of model: it has the
 oldest population of any large economy and a gross public debt of roughly
