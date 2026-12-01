@@ -74,8 +74,14 @@ def main():
         for name, over in RUNS.items():
             if name == "base":
                 continue
-            solve(calibrated, over, os.path.join(_RUN, f"ogjpn_closure_{name}"), client,
-                  baseline_dir=base_dir, init_dist=init)
+            solve(
+                calibrated,
+                over,
+                os.path.join(_RUN, f"ogjpn_closure_{name}"),
+                client,
+                baseline_dir=base_dir,
+                init_dist=init,
+            )
             print(f"closure {name} solved", flush=True)
     finally:
         client.close()

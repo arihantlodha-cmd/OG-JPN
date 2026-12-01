@@ -49,7 +49,9 @@ def slide_path(scale=1.0):
 REFORMS = {
     "age70": {
         "retirement_age": [65],
-        "pension_regimes": [{"year": START_YEAR, "max_age_at_start": 63, "retirement_age": 70}],
+        "pension_regimes": [
+            {"year": START_YEAR, "max_age_at_start": 63, "retirement_age": 70}
+        ],
     },
     "ctax12": {"tau_c": [[0.12]]},
     "rr90": {"replacement_rate_adjust": slide_path(0.9)},
@@ -87,7 +89,14 @@ def main():
         init = solve(calibrated, {}, base_dir, client)
         print("slide baseline solved", flush=True)
         for name, over in REFORMS.items():
-            solve(calibrated, over, os.path.join(_RUN, f"ogjpn_slide_{name}"), client, base_dir, init_dist=init)
+            solve(
+                calibrated,
+                over,
+                os.path.join(_RUN, f"ogjpn_slide_{name}"),
+                client,
+                base_dir,
+                init_dist=init,
+            )
             print(f"slide {name} solved", flush=True)
     finally:
         client.close()

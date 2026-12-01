@@ -146,15 +146,29 @@ def main():
         try:
             base = solve(calibrated, over, os.path.join(args.scratch, name, "base"))
             bm = moments(base)
-            mrows.append({"setting": name, "param": key, "value": value,
-                          "status": "ok", **bm})
+            mrows.append(
+                {"setting": name, "param": key, "value": value, "status": "ok", **bm}
+            )
         except Exception as exc:  # noqa: BLE001
             traceback.print_exc()
-            mrows.append({"setting": name, "param": key, "value": value,
-                          "status": f"failed: {type(exc).__name__}"})
+            mrows.append(
+                {
+                    "setting": name,
+                    "param": key,
+                    "value": value,
+                    "status": f"failed: {type(exc).__name__}",
+                }
+            )
             for rname, _ in REFORMS:
-                rows.append({"setting": name, "param": key, "value": value,
-                             "reform": rname, "status": "baseline failed"})
+                rows.append(
+                    {
+                        "setting": name,
+                        "param": key,
+                        "value": value,
+                        "reform": rname,
+                        "status": "baseline failed",
+                    }
+                )
             continue
         base_dir = os.path.join(args.scratch, name, "base")
         for rname, rover in REFORMS:
@@ -162,12 +176,20 @@ def main():
             if rname == "rr90" and key == "replacement_rate_adjust":
                 rover["replacement_rate_adjust"] = [[0.9 * value]]
             try:
-                ref = solve(calibrated, {**over, **rover},
-                            os.path.join(args.scratch, name, rname),
-                            baseline_dir=base_dir)
+                ref = solve(
+                    calibrated,
+                    {**over, **rover},
+                    os.path.join(args.scratch, name, rname),
+                    baseline_dir=base_dir,
+                )
                 rm = moments(ref)
-                row = {"setting": name, "param": key, "value": value,
-                       "reform": rname, "status": "ok"}
+                row = {
+                    "setting": name,
+                    "param": key,
+                    "value": value,
+                    "reform": rname,
+                    "status": "ok",
+                }
                 for v in ["Y", "C", "K", "L"]:
                     row[f"d{v}_pct"] = 100 * (rm[v] - bm[v]) / bm[v]
                 for v in ["pension_Y", "revenue_Y", "G_Y", "r", "K_Y", "C_Y"]:
@@ -176,9 +198,15 @@ def main():
                 rows.append(row)
             except Exception as exc:  # noqa: BLE001
                 traceback.print_exc()
-                rows.append({"setting": name, "param": key, "value": value,
-                             "reform": rname,
-                             "status": f"failed: {type(exc).__name__}"})
+                rows.append(
+                    {
+                        "setting": name,
+                        "param": key,
+                        "value": value,
+                        "reform": rname,
+                        "status": f"failed: {type(exc).__name__}",
+                    }
+                )
         shutil.rmtree(os.path.join(args.scratch, name), ignore_errors=True)
         pd.DataFrame(rows).to_csv(res_path, index=False)
         pd.DataFrame(mrows).to_csv(mom_path, index=False)

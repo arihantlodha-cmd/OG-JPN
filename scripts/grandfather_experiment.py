@@ -26,7 +26,6 @@ import os
 import sys
 
 import numpy as np
-
 from closure_experiment import CLOSURE
 from dask.distributed import Client, LocalCluster
 from ogcore import TPI, utils
@@ -58,12 +57,23 @@ def main():
         runs = RUNS
         if "--hold-theta" in sys.argv:
             theta = {
-                d: np.ravel(utils.safe_read_pickle(os.path.join(_RUN, d, "SS", "SS_vars.pkl"))["theta"])
+                d: np.ravel(
+                    utils.safe_read_pickle(os.path.join(_RUN, d, "SS", "SS_vars.pkl"))[
+                        "theta"
+                    ]
+                )
                 for d in ("ogjpn_ra_tpi_65", "ogjpn_ra_tpi_70")
             }
             factor = (theta["ogjpn_ra_tpi_65"] / theta["ogjpn_ra_tpi_70"]).tolist()
             print("replacement_rate_adjust", factor, flush=True)
-            runs = [("ogjpn_ra_tpi_70_gf_theta", "ogjpn_ra_tpi_65", 70, {"replacement_rate_adjust": [factor]})]
+            runs = [
+                (
+                    "ogjpn_ra_tpi_70_gf_theta",
+                    "ogjpn_ra_tpi_65",
+                    70,
+                    {"replacement_rate_adjust": [factor]},
+                )
+            ]
         for name, base, age, extra in runs:
             base_dir = os.path.join(_RUN, base)
             base_p = utils.safe_read_pickle(os.path.join(base_dir, "model_params.pkl"))
@@ -72,11 +82,17 @@ def main():
             scenario = dict(calibrated)
             scenario["retirement_age"] = [65]
             scenario["pension_regimes"] = [
-                {"year": START_YEAR, "max_age_at_start": MAX_AGE_AT_START, "retirement_age": age}
+                {
+                    "year": START_YEAR,
+                    "max_age_at_start": MAX_AGE_AT_START,
+                    "retirement_age": age,
+                }
             ]
             calibrate.update_specs(p, scenario)
             p.update_specifications({"TPI_outer_method": "anderson", **extra})
-            p.update_specifications({"initial_hhwealth_dist": base_p.initial_hhwealth_dist.tolist()})
+            p.update_specifications(
+                {"initial_hhwealth_dist": base_p.initial_hhwealth_dist.tolist()}
+            )
             p.output_base = os.path.join(_RUN, name)
             p.baseline_dir = base_dir
             runner(p, time_path=True, client=client)
