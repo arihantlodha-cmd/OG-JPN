@@ -363,7 +363,7 @@
 <tbody>
 <tr class="row-even"><td><p>First year of the transition (2025)</p></td>
 <td><p><strong>0.101</strong></p></td>
-<td><p><strong>0.104</strong> (MHLW, FY2022 budget: 58.9 trillion yen)</p></td>
+<td><p><strong>0.104</strong> (MHLW: pensions 58.9 trillion yen of social security benefits, FY2022 budget basis, <a class="reference external" href="https://www.mhlw.go.jp/content/000973207.pdf">source</a>)</p></td>
 </tr>
 <tr class="row-odd"><td><p>10 years on</p></td>
 <td><p>0.107</p></td>
@@ -395,17 +395,17 @@
 <tbody>
 <tr class="row-even"><td><p>Interest rate <code class="docutils literal notranslate"><span class="pre">r</span></code></p></td>
 <td><p>0.042</p></td>
-<td><p>~0.01-0.04</p></td>
-<td><p>top edge of range</p></td>
+<td><p>~0.01-0.04 (see note)</p></td>
+<td><p>just above the range</p></td>
 </tr>
 <tr class="row-odd"><td><p>Government debt / GDP</p></td>
 <td><p>2.00</p></td>
-<td><p>~2.1 (gross)</p></td>
-<td><p>matches (at OG-Core’s cap)</p></td>
+<td><p>2.14 gross, 2024 (<a class="reference external" href="https://www.imf.org/external/datamapper/GGXWDG_NGDP&#64;WEO/JPN">IMF WEO GGXWDG_NGDP</a>; 213.6 in a later vintage)</p></td>
+<td><p>set as an input, not matched</p></td>
 </tr>
 <tr class="row-even"><td><p>Tax revenue / GDP (incl. social insurance)</p></td>
 <td><p>0.318</p></td>
-<td><p>0.344 (OECD, 2022)</p></td>
+<td><p>0.344, 2022 (<a class="reference external" href="https://www.oecd.org/tax/revenue-statistics-japan.pdf">OECD Revenue Statistics 2024, Japan</a>)</p></td>
 <td><p>close</p></td>
 </tr>
 <tr class="row-odd"><td><p>Personal income tax / GDP</p></td>
@@ -424,35 +424,36 @@
 <td><p>high</p></td>
 </tr>
 <tr class="row-even"><td><p>Consumption / GDP <code class="docutils literal notranslate"><span class="pre">C/Y</span></code></p></td>
-<td><p>0.73</p></td>
-<td><p>~0.53-0.55</p></td>
+<td><p>0.74</p></td>
+<td><p>0.53-0.55, 2019-2024 (World Bank <a class="reference external" href="https://api.worldbank.org/v2/country/JPN/indicator/NE.CON.PRVT.ZS?format=json&amp;amp;date=2019:2024">NE.CON.PRVT.ZS</a>)</p></td>
 <td><p>high</p></td>
 </tr>
 <tr class="row-odd"><td><p>Private investment / GDP <code class="docutils literal notranslate"><span class="pre">I/Y</span></code></p></td>
 <td><p>0.17</p></td>
-<td><p>~0.25 total gross fixed capital formation, incl. public</p></td>
+<td><p>0.27-0.28 total gross fixed capital formation incl. public, 2019-2024 (World Bank <a class="reference external" href="https://api.worldbank.org/v2/country/JPN/indicator/NE.GDI.FTOT.ZS?format=json&amp;amp;date=2019:2024">NE.GDI.FTOT.ZS</a>)</p></td>
 <td><p>low (concepts differ)</p></td>
 </tr>
 </tbody>
 </table>
 </div>
-<p>The right benchmark for tax revenue is the OECD tax-to-GDP ratio (34.4 percent in 2022, including social security contributions). The IMF’s 37.6 percent of GDP is total general government revenue, which also includes non-tax revenue such as property income, so it overstates the gap a tax-only model should close.</p>
+<p>The right benchmark for tax revenue is the OECD tax-to-GDP ratio (34.4 percent in 2022, including social security contributions). The IMF’s figure of about 37 percent of GDP (36.9 in 2023, 37.5 in 2022; same source as below) is total general government revenue, which also includes non-tax revenue such as property income, so it overstates the gap a tax-only model should close.</p>
 </section>
 <section id="what-matches">
 <h2>What matches<a class="headerlink" href="#what-matches" title="Link to this heading">#</a></h2>
-<p>The fiscal and demographic side matches Japan: the pension bill, the debt ratio, the tax take, and the interest rate. None of these was targeted; they follow from Japan’s population, pension formula, tax schedule, and debt.</p>
+<p>The fiscal and demographic side is close to Japan: the pension bill is within 0.3 points of GDP, tax revenue is 2.6 points below the OECD figure, and the interest rate is just above the indicative range. The debt ratio is set directly as an input. The pension bill, the tax take, and the interest rate were not targeted; they follow from Japan’s population, pension formula, tax schedule, and debt.</p>
+<p>Note on <code class="docutils literal notranslate"><span class="pre">r</span></code>: there is no single observed counterpart. The low end of the range is close to Japan’s 10-year government bond yield, 0.725 percent on 29 March 2024 and 1.485 percent on 31 March 2025 (MOF Debt Management Reports <a class="reference external" href="https://www.mof.go.jp/jgbs/publication/debt_management_report/2024/saimu2024-3-2.pdf">2024</a> and <a class="reference external" href="https://www.mof.go.jp/jgbs/publication/debt_management_report/2025/saimu2025-3-3.pdf">2025</a>); the high end is the implied net return on capital from the Penn World Table figures used above, <code class="docutils literal notranslate"><span class="pre">gamma</span> <span class="pre">/</span> <span class="pre">(K/Y)</span> <span class="pre">-</span> <span class="pre">delta</span></code> = 0.43 / 5.4 - 0.05, about 0.03, rounded up to allow for measurement error. Treat the range as indicative.</p>
 </section>
 <section id="the-capital-output-ratio-is-not-a-free-parameter">
 <h2>The capital-output ratio is not a free parameter<a class="headerlink" href="#the-capital-output-ratio-is-not-a-free-parameter" title="Link to this heading">#</a></h2>
-<p>In the steady state, <code class="docutils literal notranslate"><span class="pre">K/Y</span> <span class="pre">=</span> <span class="pre">gamma</span> <span class="pre">/</span> <span class="pre">(r</span> <span class="pre">+</span> <span class="pre">delta)</span></code> exactly, from the firm’s first-order condition. A low return and a high capital share together force a high <code class="docutils literal notranslate"><span class="pre">K/Y</span></code>, and both are real inputs here: <code class="docutils literal notranslate"><span class="pre">r</span></code> is in Japan’s range and <code class="docutils literal notranslate"><span class="pre">gamma</span> <span class="pre">=</span> <span class="pre">0.43</span></code> is the Penn World Table capital share. The ~3.0-3.5 figure often quoted for Japan uses a narrow net-capital concept. Measured from the same source as <code class="docutils literal notranslate"><span class="pre">gamma</span></code> (Penn World Table capital stock over real GDP, FRED <code class="docutils literal notranslate"><span class="pre">RKNANPJPA666NRUG</span></code> and <code class="docutils literal notranslate"><span class="pre">RGDPNAJPA666NRUG</span></code>), Japan’s ratio is about 5.4, so the model’s 4.50 is not too high. <code class="docutils literal notranslate"><span class="pre">K/Y</span></code> should not be tuned down.</p>
+<p>In the steady state, <code class="docutils literal notranslate"><span class="pre">K/Y</span> <span class="pre">=</span> <span class="pre">gamma</span> <span class="pre">/</span> <span class="pre">(r</span> <span class="pre">+</span> <span class="pre">delta)</span></code> exactly, from the firm’s first-order condition. A low return and a high capital share together force a high <code class="docutils literal notranslate"><span class="pre">K/Y</span></code>, and both are real inputs here: <code class="docutils literal notranslate"><span class="pre">r</span></code> is just above the indicative Japan range and <code class="docutils literal notranslate"><span class="pre">gamma</span> <span class="pre">=</span> <span class="pre">0.43</span></code> is the Penn World Table capital share. The ~3.0-3.5 figure often quoted for Japan uses a narrow net-capital concept. Measured from the same source as <code class="docutils literal notranslate"><span class="pre">gamma</span></code> (Penn World Table capital stock over real GDP, FRED <code class="docutils literal notranslate"><span class="pre">RKNANPJPA666NRUG</span></code> and <code class="docutils literal notranslate"><span class="pre">RGDPNAJPA666NRUG</span></code>), Japan’s ratio is about 5.4, so the model’s 4.50 is not too high. <code class="docutils literal notranslate"><span class="pre">K/Y</span></code> should not be tuned down.</p>
 </section>
 <section id="consumption-runs-high-because-government-purchases-are-squeezed">
 <h2>Consumption runs high because government purchases are squeezed<a class="headerlink" href="#consumption-runs-high-because-government-purchases-are-squeezed" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">G</span></code> is the residual that closes the government budget, so when revenue falls short, <code class="docutils literal notranslate"><span class="pre">G</span></code> is squeezed and output the government would buy shows up as household consumption instead. Adding Japan’s full social insurance lifted revenue from 25.9 to 32.2 percent of GDP and brought <code class="docutils literal notranslate"><span class="pre">C/Y</span></code> down from 0.79, and the progressive income tax lifted it to 33.3 percent and <code class="docutils literal notranslate"><span class="pre">C/Y</span></code> to 0.73. Taxing capital income at Japan’s effective rate (5.7 percent, <a class="reference internal" href="taxes.html#chap-taxes"><span class="std std-ref">Taxes</span></a>) rather than progressively brought revenue back to 31.8 percent, with <code class="docutils literal notranslate"><span class="pre">C/Y</span></code> at 0.74. The remaining gap has a ceiling the model cannot remove: Japan’s government spends about 39.1 percent of GDP and collects 37.6 percent, funding the difference by borrowing. A steady state with a fixed debt ratio must balance, so it cannot reproduce a government that permanently spends more than it collects. One measurable consequence of the high consumption share: in the model each point of consumption tax raises about 3.9 trillion yen (at FY2023 GDP), against about 3.0 trillion in Japan (FY2024 budget, 30.2 trillion yen at 10 percent), so consumption-tax revenue is overstated by roughly the same third.</p>
+<p><code class="docutils literal notranslate"><span class="pre">G</span></code> is the residual that closes the government budget, so when revenue falls short, <code class="docutils literal notranslate"><span class="pre">G</span></code> is squeezed and output the government would buy shows up as household consumption instead. Adding Japan’s full social insurance lifted revenue from 25.9 to 32.2 percent of GDP and brought <code class="docutils literal notranslate"><span class="pre">C/Y</span></code> down from 0.79, and the progressive income tax lifted it to 33.3 percent and <code class="docutils literal notranslate"><span class="pre">C/Y</span></code> to 0.73 under that earlier specification. Taxing capital income at Japan’s effective rate (5.7 percent, <a class="reference internal" href="taxes.html#chap-taxes"><span class="std std-ref">Taxes</span></a>) rather than progressively brought revenue back to 31.8 percent, with <code class="docutils literal notranslate"><span class="pre">C/Y</span></code> at 0.74. The remaining gap has a ceiling the model cannot remove: Japan’s general government spent 39.2 percent of GDP and collected 36.9 percent in 2023 (IMF Public Finances in Modern History, <a class="reference external" href="https://www.imf.org/external/datamapper/rev&#64;FPP/JPN">revenue</a>, <a class="reference external" href="https://www.imf.org/external/datamapper/exp&#64;FPP/JPN">expenditure</a>), funding the difference by borrowing. A steady state with a fixed debt ratio must balance, so it cannot reproduce a government that permanently spends more than it collects. One measurable consequence of the high consumption share: in the model each point of consumption tax raises about 3.9 trillion yen (at FY2023 GDP), against about 3.0 trillion in Japan (the FY2024 budget puts the national consumption tax, which is 7.8 of the 10 points (<a class="reference external" href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shohi/6303.htm">NTA</a>), at 23.8 trillion yen, <a class="reference external" href="https://www.mof.go.jp/policy/budget/report/revenue_and_expenditure/fy2024/0604a.html">MOF</a>; 23.8 / 7.8 is about 3.05 trillion per point), so consumption-tax revenue is overstated by roughly the same third.</p>
 </section>
 <section id="household-wealth">
 <h2>Household wealth<a class="headerlink" href="#household-wealth" title="Link to this heading">#</a></h2>
-<p>Household wealth is 5.47 times GDP in the model against 3.69 in the national accounts (excluding land). In the model, household wealth is the domestic capital stock plus the domestically held share of government debt, so the high <code class="docutils literal notranslate"><span class="pre">K/Y</span></code>, combined with Japan’s debt, carries through. Whether the remaining gap reflects the treatment of foreign assets or of pension wealth is an open question.</p>
+<p>Household wealth is 5.67 times GDP in the model against 3.69 in the national accounts (excluding land). In the model, household wealth is the domestic capital stock plus the domestically held share of government debt, so the high <code class="docutils literal notranslate"><span class="pre">K/Y</span></code>, combined with Japan’s debt, carries through. Whether the remaining gap reflects the treatment of foreign assets or of pension wealth is an open question.</p>
 </section>
 <section id="the-debt-path-along-the-transition">
 <h2>The debt path along the transition<a class="headerlink" href="#the-debt-path-along-the-transition" title="Link to this heading">#</a></h2>
