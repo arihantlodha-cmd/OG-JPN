@@ -1,0 +1,12 @@
+# Changelog
+
+## Unreleased
+- Basic pension boost scenarios: the macroeconomic slide applied by lifetime-income group (scripts/pension_boost*.py).
+- Pension age transitions keep pensions already in payment (earlier results stopped them; documentation corrected).
+- Sensitivity, budget-closure and macroeconomic slide experiments.
+
+## 0.1.0 (not yet tagged)
+- Japan demographics (UN World Population Prospects), two-tier public pension, progressive income tax fitted to
+  National Tax Agency data, consumption tax, observed initial wealth.
+- Steady state and transition path for consumption tax, pension age and replacement rate reforms.
+- Documentation site and continuous integration.
