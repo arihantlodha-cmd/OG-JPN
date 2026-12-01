@@ -33,9 +33,9 @@ def basic_shares(ss_dir):
     """Basic-pension share of each group's benefit in a solved baseline."""
     ss = utils.safe_read_pickle(os.path.join(ss_dir, "SS", "SS_vars.pkl"))
     p = utils.safe_read_pickle(os.path.join(ss_dir, "model_params.pkl"))
-    monthly = (
-        np.ravel(ss["theta"]) * ss["factor"] * np.ravel(ss["w"])[0]
-    ) / (12.0 * p.S / 80.0)
+    monthly = (np.ravel(ss["theta"]) * ss["factor"] * np.ravel(ss["w"])[0]) / (
+        12.0 * p.S / 80.0
+    )
     basic = pension_params.BASIC_PENSION_ANNUAL / 12
     return np.minimum(1.0, basic / monthly), monthly
 
@@ -80,20 +80,18 @@ def main():
     if "--shares" in sys.argv:
         return
 
+    import slide_experiment as se
     from dask.distributed import Client, LocalCluster
     from ogcore.parameters import Specifications
 
     from ogjpn import calibrate
-    import slide_experiment as se
 
     cluster = LocalCluster(n_workers=2, threads_per_worker=1)
     client = Client(cluster)
     try:
         p0 = Specifications(baseline=True, num_workers=2)
         p0.update_specifications({"start_year": START_YEAR})
-        calibrated = calibrate.Calibration(
-            p0, use_demographics=True
-        ).get_dict()
+        calibrated = calibrate.Calibration(p0, use_demographics=True).get_dict()
         base_dir = os.path.join(_RUN, "ogjpn_boost_current")
         if "--aligned-only" in sys.argv:
             from ogcore import utils as u

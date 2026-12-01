@@ -8,6 +8,11 @@ Contributions are welcome, from fixing a typo to replacing a first-pass part of 
 
 Open a GitHub [issue](https://github.com/arihantlodha-cmd/OG-JPN/issues) to report a bug, question a calibration choice, or point to a better data source. For a data source, include the publisher, table or series name, year, and URL.
 
+(Sec_GitHubHelp)=
+## Getting help
+
+For help installing or using the model, open a GitHub [issue](https://github.com/arihantlodha-cmd/OG-JPN/issues) saying what you ran, what you expected and what happened, with the full error message.
+
 (Sec_GitHubPR)=
 ## Submitting a pull request
 

@@ -6,6 +6,11 @@ Corrections and better Japanese data are very welcome.
 Open an issue at https://github.com/arihantlodha-cmd/OG-JPN/issues. For a wrong number, please say which page or script
 produced it and, if you can, link the source you compared it with.
 
+## Get help
+For help installing or using the model, open an issue with the `question` label or a plain issue that says what you
+ran, what you expected and what happened, including the full error. This is a one-person project, so replies may take a
+while.
+
 ## Set up and test
 You need [uv](https://docs.astral.sh/uv/).
 

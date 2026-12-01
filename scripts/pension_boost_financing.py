@@ -15,12 +15,12 @@ import os
 import sys
 
 import numpy as np
+import pension_boost as pb
+import slide_experiment as se
 from dask.distributed import Client, LocalCluster
 from ogcore import utils
 from ogcore.parameters import Specifications
 
-import pension_boost as pb
-import slide_experiment as se
 from ogjpn import calibrate, wealth
 from ogjpn.constants import START_YEAR
 
@@ -57,8 +57,11 @@ def tax_overrides(kind, previous=None):
         change = old + (spend - raised) / base
     rows = rate.shape[0]
     change = np.concatenate([change, np.full(rows - n, change[-1])])
-    print(kind, "rate change 2025/2045/2060/long run:",
-          [round(float(change[i]), 4) for i in (0, 20, 35, n - 1)])
+    print(
+        kind,
+        "rate change 2025/2045/2060/long run:",
+        [round(float(change[i]), 4) for i in (0, 20, 35, n - 1)],
+    )
     return {name: (rate + change[:, None]).tolist()}
 
 
@@ -74,9 +77,7 @@ def main():
     try:
         p0 = Specifications(baseline=True, num_workers=2)
         p0.update_specifications({"start_year": START_YEAR})
-        calibrated = calibrate.Calibration(
-            p0, use_demographics=True
-        ).get_dict()
+        calibrated = calibrate.Calibration(p0, use_demographics=True).get_dict()
         for kind in kinds:
             # "ctax2"/"wtax2" correct the first pass of "ctax"/"wtax"
             first = f"ogjpn_boost_{kind[:-1]}" if kind.endswith("2") else None
