@@ -95,16 +95,30 @@ def main():
             p0, use_demographics=True
         ).get_dict()
         base_dir = os.path.join(_RUN, "ogjpn_boost_current")
-        init = se.solve(
-            calibrated,
-            {"replacement_rate_adjust": adjust_path(CURRENT, shares)},
-            base_dir,
-            client,
-        )
-        print("current rules solved", flush=True)
+        if "--aligned-only" in sys.argv:
+            from ogcore import utils as u
+
+            from ogjpn import wealth
+
+            p = u.safe_read_pickle(os.path.join(base_dir, "model_params.pkl"))
+            ss = u.safe_read_pickle(os.path.join(base_dir, "SS", "SS_vars.pkl"))
+            init = wealth.get_initial_hhwealth_dist(p, ss["b_sp1"]).tolist()
+        else:
+            init = se.solve(
+                calibrated,
+                {"replacement_rate_adjust": adjust_path(CURRENT, shares)},
+                base_dir,
+                client,
+            )
+            print("current rules solved", flush=True)
         se.solve(
             calibrated,
-            {"replacement_rate_adjust": adjust_path(ALIGNED, shares)},
+            {
+                "replacement_rate_adjust": adjust_path(ALIGNED, shares),
+                # keep the benefit formula of current rules, so that only the
+                # slide differs (also for pensions already being paid)
+                "baseline_theta": True,
+            },
             os.path.join(_RUN, "ogjpn_boost_aligned"),
             client,
             base_dir,

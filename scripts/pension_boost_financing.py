@@ -27,7 +27,7 @@ from ogjpn.constants import START_YEAR
 _RUN = os.environ.get("OGJPN_RUN_DIR", "/tmp")
 
 
-def tax_overrides(kind):
+def tax_overrides(kind, previous=None):
     def load(name, sub, f):
         return utils.safe_read_pickle(os.path.join(_RUN, name, sub, f))
 
@@ -45,6 +45,16 @@ def tax_overrides(kind):
         base = (np.ravel(cur["w"]) * np.ravel(cur["L"]))[:n]
         name, rate = "tau_payroll", p.tau_payroll
     change = extra / base
+    if previous:
+        # second pass: add what the first pass failed to raise (or over-raised)
+        run = load(previous, "TPI", "TPI_vars.pkl")
+        prm = load(previous, "", "model_params.pkl")
+        old = (getattr(prm, name) - rate)[:n, 0]
+        spend = np.ravel(run["agg_pension_outlays"])[:n]
+        spend = spend - np.ravel(cur["agg_pension_outlays"])[:n]
+        raised = np.ravel(run["total_tax_revenue"])[:n]
+        raised = raised - np.ravel(cur["total_tax_revenue"])[:n]
+        change = old + (spend - raised) / base
     rows = rate.shape[0]
     change = np.concatenate([change, np.full(rows - n, change[-1])])
     print(kind, "rate change 2025/2045/2060/long run:",
@@ -68,7 +78,10 @@ def main():
             p0, use_demographics=True
         ).get_dict()
         for kind in kinds:
-            over = tax_overrides(kind)
+            # "ctax2"/"wtax2" correct the first pass of "ctax"/"wtax"
+            first = f"ogjpn_boost_{kind[:-1]}" if kind.endswith("2") else None
+            over = tax_overrides(kind.rstrip("2"), first)
+            over["baseline_theta"] = True
             over["replacement_rate_adjust"] = pb.adjust_path(pb.ALIGNED, shares)
             out = os.path.join(_RUN, f"ogjpn_boost_{kind}")
             se.solve(calibrated, over, out, client, base_dir, init_dist=init)
