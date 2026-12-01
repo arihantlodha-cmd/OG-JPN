@@ -15,7 +15,7 @@ converge (outer loop below 1e-5) and start from Japan's observed
 wealth-by-age distribution (ogjpn.wealth). Debt falls below its 2.0 target
 for the first 20 years and returns to it afterwards under OG-Core's closure
 rule (see the validation chapter of the docs). The resource constraint holds
-to below 1e-6 except in two single periods: t=2 (~1.5e-3, from an off-by-one in OG-Core's population
+to within about 1.5e-6 of GDP (and below 1e-6 in most periods) except in two single periods: t=2 (~1.5e-3, from an off-by-one in OG-Core's population
 projection; fixed by OG-Core PR #1295) and t=120 (~1.2e-3, where OG-Core freezes the
 population before Japan's has converged; OG-Core issue #1290). Both are
 common to baseline and reform and cancel in the reform-minus-baseline
@@ -48,8 +48,10 @@ from ogjpn.constants import START_YEAR
 # both runs complete (this mirrors OG-Core's own test configuration).
 TPI.ENFORCE_SOLUTION_CHECKS = False
 
-BASE_DIR = "/tmp/ogjpn_ct_tpi_base"
-REFORM_DIRS = {0.12: "/tmp/ogjpn_ct_tpi_12", 0.15: "/tmp/ogjpn_ct_tpi_15"}
+# Output root; set OGJPN_RUN_DIR to keep runs somewhere durable (default /tmp).
+_RUN = os.environ.get("OGJPN_RUN_DIR", "/tmp")
+BASE_DIR = _RUN + "/ogjpn_ct_tpi_base"
+REFORM_DIRS = {0.12: _RUN + "/ogjpn_ct_tpi_12", 0.15: _RUN + "/ogjpn_ct_tpi_15"}
 HORIZONS = [0, 1, 5, 10, 20]
 AGGS = ["Y", "C", "K", "L"]
 

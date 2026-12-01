@@ -3,9 +3,12 @@ OG-Japan: raising the pension eligibility age on the TRANSITION PATH.
 
 Transition-path counterpart of `analysis_retirement_age.py`. It solves
 Japan's baseline transition (pension age 65) and two reform transitions
-(ages 68 and 70) on real UN Japanese demographics, and reports what the
+(ages 68 and 70) on real UN Japanese demographics. Pensions already being
+paid are not stopped: the new age applies to people aged 63 or younger
+(model age index) in the first year, through OG-Core's ``pension_regimes``.
+It reports what the
 steady-state comparison cannot: how the aggregates and, above all, the
-public pension bill move year by year as the higher age phases in, and the
+public pension bill move year by year as the higher age takes effect, and the
 net present value of the pension saving over the first decade (via OG-Core's
 npv_table).
 
@@ -14,7 +17,7 @@ converge (outer loop below 1e-5) and start from Japan's observed
 wealth-by-age distribution (ogjpn.wealth). Debt falls below its 2.0 target
 for the first 20 years and returns to it afterwards under OG-Core's closure
 rule (see the validation chapter of the docs). The resource constraint holds
-to below 1e-6 except in two single periods: t=2 (~1.5e-3, from an off-by-one in OG-Core's population
+to within about 1.5e-6 of GDP (and below 1e-6 in most periods) except in two single periods: t=2 (~1.5e-3, from an off-by-one in OG-Core's population
 projection; fixed by OG-Core PR #1295) and t=120 (~1.2e-3, where OG-Core freezes the
 population before Japan's has converged; OG-Core issue #1290). Both are
 common to baseline and reform and cancel in the reform-minus-baseline
@@ -43,8 +46,16 @@ from ogjpn.constants import START_YEAR
 # runs complete (this mirrors OG-Core's own test configuration).
 TPI.ENFORCE_SOLUTION_CHECKS = False
 
-BASE_DIR = "/tmp/ogjpn_ra_tpi_65"
-REFORM_DIRS = {68: "/tmp/ogjpn_ra_tpi_68", 70: "/tmp/ogjpn_ra_tpi_70"}
+# Output root; set OGJPN_RUN_DIR to keep runs somewhere durable (default /tmp).
+_RUN = os.environ.get("OGJPN_RUN_DIR", "/tmp")
+BASE_DIR = _RUN + "/ogjpn_ra_tpi_65"
+REFORM_DIRS = {
+    68: _RUN + "/ogjpn_ra_tpi_68_gf",
+    70: _RUN + "/ogjpn_ra_tpi_70_gf",
+}
+# Oldest model age index in the first year that moves to the new pension age;
+# everyone older keeps the age-65 rule.
+MAX_AGE_AT_START = 63
 HORIZONS = [0, 1, 5, 10, 20]
 AGGS = ["Y", "C", "K", "L"]
 
@@ -79,7 +90,16 @@ def solve_tpi(
     p = Specifications(baseline=is_baseline, num_workers=2)
     p.update_specifications({"start_year": START_YEAR})
     scenario = dict(calibrated)
-    scenario["retirement_age"] = [retire_age]
+    scenario["retirement_age"] = [65]
+    if retire_age != 65:
+        # Setting retirement_age outright would also stop pensions in payment.
+        scenario["pension_regimes"] = [
+            {
+                "year": START_YEAR,
+                "max_age_at_start": MAX_AGE_AT_START,
+                "retirement_age": retire_age,
+            }
+        ]
     calibrate.update_specs(p, scenario)
     p.update_specifications({"TPI_outer_method": "anderson"})
     p.output_base = output_base
@@ -183,6 +203,8 @@ def main():
         "then the net present value of the reform-minus-baseline change over "
         "the first decade at 1/2/3% discount rates (OG-Core npv_table), as "
         "a share of first-year GDP and in trillion yen at Japan's FY2023 GDP. "
+        "People already drawing a pension keep it; the new age applies at once, "
+        "with no phase-in and no choice of claiming age. "
         "Read directions and rough magnitudes, not the last digit."
     )
     ci = {k: reporting.crowding_in(base, rtpi) for k, (_, rtpi) in reforms.items()}
@@ -195,6 +217,13 @@ def main():
     pen_cut = {t: 100 * (base_pen_path[t] - big_pen[t]) for t in (10, 20)}
     interpretation = (
         "## What this adds over the steady state\n\n"
+        "**Correction.** An earlier version of this page moved the pension age "
+        "for everyone, which also stopped pensions already being paid. These "
+        "results protect them, so the first-year saving disappears and the "
+        "gains are smaller.\n\n"
+        "The pension bill is slightly higher in the first year. That comes from "
+        "OG-Core's benefit formula, where longer working lives raise the benefit "
+        "multiple for everyone, including people already retired.\n\n"
         "The steady-state comparison found labor up, the pension bill down, "
         "and capital slightly lower. The transition traces the path on "
         "Japan's aging population. The pension bill is the headline a "
@@ -206,7 +235,15 @@ def main():
         f"{ci[70]['K_pct']:+.1f} percent under 70, and output "
         f"{ci[70]['Y_pct']:+.1f} percent under 70.\n\n"
         + reporting.crowding_in_text(ci[70], "move to a pension age of 70")
-        + "\n\nThe magnitudes are indicative, not final, so read the shape of "
+        + "\n\nYear 20 is where OG-Core's closure rule switches, and the "
+        "output gain is near its peak there; it mostly fades later. If the "
+        "government spends the savings instead of paying down debt, year-20 "
+        "output under age 70 is about 0.1 percent above baseline "
+        "(scripts/closure_experiment.py and grandfather_experiment.py). The "
+        "baseline also leaves out the macroeconomic slide, so its pension bill "
+        "rises more than the 2024 official valuation shows.\n\n"
+        "These runs use household-solver changes that are not yet in a released "
+        "OG-Core version.\n\nThe magnitudes are indicative, not final, so read the shape of "
         "the paths and the sign of the NPV, not the last digit. The reported "
         "quantities are reform-minus-baseline differences, in which the "
         "single-period resource-constraint errors at t=2 and t=120 cancel."

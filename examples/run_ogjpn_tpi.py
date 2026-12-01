@@ -14,7 +14,7 @@ transition runs the same fiscal policy as the steady state it converges to
 (see ogjpn/macro_params.py). By default it starts from Japan's observed
 initial wealth distribution (--initial-wealth data, ogjpn/wealth.py).
 
-The resource constraint holds to below 1e-6 except in two single periods:
+The resource constraint holds to within about 1.5e-6 of GDP (and below 1e-6 in most periods) except in two single periods:
 t=2 (~1.5e-3, from an off-by-one in OG-Core's population projection;
 fixed by OG-Core PR #1295) and t=120 (~1.2e-3, where OG-Core freezes the
 population at fixper = 1.5*S before Japan's has converged; OG-Core issue
@@ -37,7 +37,7 @@ from ogjpn import calibrate, wealth
 from ogjpn.constants import START_YEAR
 
 
-def main(out="/tmp/ogjpn_tpi", num_workers=2, initial_wealth="data"):
+def main(out="/tmp/ogjpn_tpi", num_workers=2, initial_wealth="data", wealth_ratio=None):
     """
     Args:
         out (str): output directory
@@ -46,6 +46,9 @@ def main(out="/tmp/ogjpn_tpi", num_workers=2, initial_wealth="data"):
             observed wealth-by-age profile (2019 全国家計構造調査, see
             ogjpn/wealth.py); "ss" uses OG-Core's default, the terminal
             steady-state profile rescaled to today's population
+        wealth_ratio (float): initial household wealth as a multiple of
+            initial GDP (OG-Core's initial_wealth_ratio); None keeps the
+            level implied by the steady state
     """
     # TPI needs a Dask client for its parallel scatter step (the steady
     # state alone does not).
@@ -78,6 +81,11 @@ def main(out="/tmp/ogjpn_tpi", num_workers=2, initial_wealth="data"):
         p.update_specifications({"initial_hhwealth_dist": dist.tolist()})
     elif initial_wealth != "ss":
         raise ValueError("initial_wealth must be 'data' or 'ss'")
+    if wealth_ratio is not None:
+        # Scale initial aggregate household wealth to this multiple of
+        # initial GDP (OG-Core's initial_wealth_ratio); see ogjpn.wealth for
+        # the national-accounts values.
+        p.update_specifications({"initial_wealth_ratio": wealth_ratio})
 
     try:
         runner(p, time_path=True, client=client)
@@ -109,8 +117,15 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--initial-wealth", choices=["data", "ss"], default="data")
     ap.add_argument("--out", default=None)
+    ap.add_argument(
+        "--wealth-ratio",
+        type=float,
+        default=None,
+        help="initial household wealth / GDP (default: steady-state level)",
+    )
     a = ap.parse_args()
     main(
         out=a.out or f"/tmp/ogjpn_tpi_{a.initial_wealth}",
         initial_wealth=a.initial_wealth,
+        wealth_ratio=a.wealth_ratio,
     )

@@ -128,6 +128,8 @@ up and output roughly flat. The transition version
 year and the NPV of the saving; it also shows capital building up over the
 horizon, the same transition feature the consumption-tax reform showed and
 the opposite of what the steady-state end-point comparison suggested.
+Correction: the transition runs now keep pensions already being paid
+(`pension_regimes`); the earlier version stopped them.
 
 Done (third reform, both versions): `examples/analysis_replacement_rate.py`
 cuts the pension replacement rate by 10% and 20% (Japan's macro-economic

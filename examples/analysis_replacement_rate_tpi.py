@@ -10,7 +10,7 @@ npv_table).
 
 On the transition solution: each transition converges (outer loop below
 1e-5) and starts from Japan's observed wealth-by-age distribution
-(ogjpn.wealth). The resource constraint holds to below 1e-6 except in two
+(ogjpn.wealth). The resource constraint holds to within about 1.5e-6 of GDP except in two
 single periods common to every OG-JPN transition: t=2 (~1.5e-3, from an off-by-one in OG-Core's population
 projection; fixed by OG-Core PR #1295) and t=120 (~1.2e-3, where OG-Core freezes the
 population before Japan's has converged; OG-Core issue #1290). Both cancel
@@ -41,8 +41,10 @@ from ogjpn.constants import START_YEAR
 # runs complete (this mirrors OG-Core's own test configuration).
 TPI.ENFORCE_SOLUTION_CHECKS = False
 
-BASE_DIR = "/tmp/ogjpn_rr_tpi_100"
-REFORM_DIRS = {0.90: "/tmp/ogjpn_rr_tpi_90", 0.80: "/tmp/ogjpn_rr_tpi_80"}
+# Output root; set OGJPN_RUN_DIR to keep runs somewhere durable (default /tmp).
+_RUN = os.environ.get("OGJPN_RUN_DIR", "/tmp")
+BASE_DIR = _RUN + "/ogjpn_rr_tpi_100"
+REFORM_DIRS = {0.90: _RUN + "/ogjpn_rr_tpi_90", 0.80: _RUN + "/ogjpn_rr_tpi_80"}
 HORIZONS = [0, 1, 5, 10, 20]
 AGGS = ["Y", "C", "K", "L"]
 
