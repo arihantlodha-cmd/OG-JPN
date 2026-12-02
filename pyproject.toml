@@ -9,12 +9,12 @@ description = "OG-JPN: an overlapping-generations model of Japanese fiscal polic
 readme = "README.md"
 authors = [{ name = "Ari Lodha" }]
 requires-python = ">=3.12, <3.14"
-license = { text = "CC0-1.0" }
+license = { text = "MIT" }
 keywords = ["overlapping generations", "fiscal policy", "Japan", "OG-Core", "macroeconomics"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
-    "License :: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication",
+    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering",

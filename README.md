@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Org | [![OG-Core](https://img.shields.io/badge/built%20on-OG--Core-1f6feb)](https://pslmodels.github.io/OG-Core/) [![OS License: CC0-1.0](https://img.shields.io/badge/OS%20License-CC0%201.0-yellow)](LICENSE) [![Jupyter Book Badge](https://raw.githubusercontent.com/jupyter-book/jupyter-book/next/docs/media/images/badge.svg)](https://arihantlodha-cmd.github.io/OG-JPN/) |
+| Org | [![OG-Core](https://img.shields.io/badge/built%20on-OG--Core-1f6feb)](https://pslmodels.github.io/OG-Core/) [![OS License: MIT](https://img.shields.io/badge/OS%20License-MIT-yellow)](LICENSE) [![Jupyter Book Badge](https://raw.githubusercontent.com/jupyter-book/jupyter-book/next/docs/media/images/badge.svg)](https://arihantlodha-cmd.github.io/OG-JPN/) |
 | Package | [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](https://www.python.org/downloads/) [![Python 3.13](https://img.shields.io/badge/python-3.13-blue.svg)](https://www.python.org/downloads/) [![Code style: ruff](https://img.shields.io/badge/code%20style-ruff-000000.svg)](https://github.com/astral-sh/ruff) |
 | Testing | ![Build and test](https://github.com/arihantlodha-cmd/OG-JPN/actions/workflows/build_and_test.yml/badge.svg?branch=main) ![Docs](https://github.com/arihantlodha-cmd/OG-JPN/actions/workflows/deploy_docs.yml/badge.svg?branch=main) ![Ruff](https://github.com/arihantlodha-cmd/OG-JPN/actions/workflows/check_ruff.yml/badge.svg?branch=main) |
 

@@ -31,7 +31,7 @@ html:
   use_issues_button      : true
   home_page_in_navbar    : true
   baseurl                : https://arihantlodha-cmd.github.io/OG-JPN/
-  extra_footer           : 'OG-JPN is a country calibration of <a href="https://pslmodels.github.io/OG-Core/">OG-Core</a>. Released under CC0 1.0.'
+  extra_footer           : 'OG-JPN is a country calibration of <a href="https://pslmodels.github.io/OG-Core/">OG-Core</a>. Released under the MIT licence; parts derived from CC0 sources (such as OG-Core) stay CC0.'
 
 ###############################################################################
 # Repository
