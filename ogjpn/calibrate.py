@@ -15,12 +15,14 @@ Phase status:
     (ogjpn.tax_params)
   - demographics: live UN data by country code 392, requires a UN API
     token (see README); optional so the pipeline still runs without it
+  - earnings: OG-Core's US-based profiles by default, or Japanese age shape
+    and spread from the Basic Survey on Wage Structure (ogjpn.earnings)
 """
 
 import numpy as np
 from ogcore import demographics
 
-from ogjpn import macro_params, pension_params, tax_params
+from ogjpn import earnings, macro_params, pension_params, tax_params
 from ogjpn.constants import UN_COUNTRY_CODE
 
 # Initial guess for OG-Core's model-to-currency factor when the model is
@@ -63,6 +65,7 @@ class Calibration:
         income_tax="progressive",
         pension="japan",
         labor_share=None,
+        earnings_profiles="default",
     ):
         """
         Args:
@@ -83,7 +86,17 @@ class Calibration:
             labor_share (array_like): labor share of income by age for the
                 progressive income tax; defaults to the stored steady-state
                 shares (see scripts/calibrate_labor_share.py)
+            earnings_profiles (str): "default" for OG-Core's US-based ability
+                matrix, "japan" for Japanese age shape and spread, or
+                "japan_shape" for the age shape only (ogjpn.earnings). The
+                Japanese options need use_demographics=True
         """
+        if earnings_profiles not in ("default", "japan", "japan_shape"):
+            raise ValueError(
+                "earnings_profiles must be 'default', 'japan' or 'japan_shape'"
+            )
+        if earnings_profiles != "default" and not use_demographics:
+            raise ValueError("Japanese earnings need use_demographics=True")
         self.macro_params = macro_params.get_macro_params(income_tax, pension)
         self.pension_params = {}
         mean_income = float(p.mean_income_data)
@@ -122,6 +135,16 @@ class Calibration:
                 download_path=demographic_data_path,
             )
 
+        self.earnings_params = {}
+        if earnings_profiles != "default":
+            self.earnings_params["e"] = earnings.get_e(
+                np.asarray(p.e)[0],
+                p.lambdas,
+                self.demographic_params["omega_SS"],
+                p.starting_age,
+                spread="japan" if earnings_profiles == "japan" else "default",
+            ).tolist()
+
     def get_dict(self):
         """
         Return the calibrated parameters as a dict. Apply it with
@@ -132,6 +155,7 @@ class Calibration:
         calibrated.update(self.macro_params)
         calibrated.update(self.tax_params)
         calibrated.update(self.pension_params)
+        calibrated.update(self.earnings_params)
         if self.demographic_params is not None:
             # get_pop_objs returns exactly the demographic parameters that
             # update_specifications accepts, so pass them all through.

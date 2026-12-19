@@ -12,6 +12,7 @@ parts:
   - file: content/calibration/taxes
   - file: content/calibration/pensions
   - file: content/calibration/wealth
+  - file: content/calibration/earnings
   - file: content/calibration/validation
 - caption: Policy results
   chapters:
