@@ -60,3 +60,18 @@ update_specs(p, Calibration(p).get_dict())
 p.baseline_dir = p.output_base = "./OUTPUT_BASELINE"
 runner(p, time_path=False)
 ```
+
+## Phasing in a later pension age
+
+`phase_in()` writes a schedule by birth year. This one adds a year for every two birth years, starting with people
+born in 1962, so everyone born from 1970 has a pension age of 70:
+
+```python
+from ogjpn.pension_age import phase_in
+
+scenario["retirement_age"] = [65]
+scenario["pension_regimes"] = phase_in(final_age=70, birth_years_per_step=2)
+```
+
+Use it in a transition run such as `examples/analysis_retirement_age_tpi.py`. The long-run steady state is the same for
+every schedule that ends at the same age, so `what_if.py` can't tell them apart.
