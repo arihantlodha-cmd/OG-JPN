@@ -32,6 +32,15 @@ from ogjpn.constants import UN_COUNTRY_CODE
 # does not converge from a guess at that cap, so update_specs sets it
 # directly on the Specifications object.
 FACTOR_GUESS_JPY = 6.7e6
+# Solver starting points for earnings_profiles="japan", from its solved steady
+# state. The default guesses do not converge with these profiles. They affect
+# only where the search starts: the solution is checked the same way.
+JAPAN_EARNINGS_GUESSES = {
+    "initial_guess_r_SS": 0.0414,
+    "initial_guess_TR_SS": 0.0864,
+    "initial_guess_factor_SS": 6288209.0,
+}
+
 _DIRECT_KEYS = ("initial_guess_factor_SS",)
 
 
@@ -144,6 +153,8 @@ class Calibration:
                 p.starting_age,
                 spread="japan" if earnings_profiles == "japan" else "default",
             ).tolist()
+        if earnings_profiles == "japan":
+            self.earnings_params.update(JAPAN_EARNINGS_GUESSES)
 
     def get_dict(self):
         """

@@ -29,11 +29,14 @@ Japan's fertility, mortality, and population come from the UN World Population P
 
 | Command | What it does | Time (Apple-silicon laptop) |
 |---|---|---|
+| `python examples/what_if.py --pension-age 70` | long-run effect of a pension age, consumption tax or benefit change | about a minute |
 | `python examples/run_ogjpn_ss.py` | solve and validate the steady state | ~10 seconds |
 | `python examples/run_ogjpn_tpi.py` | solve the baseline transition path | ~4-6 minutes |
 | `python examples/analysis_consumption_tax.py` | consumption-tax reform, steady state | under a minute |
 | `python examples/analysis_consumption_tax_tpi.py` | consumption-tax reform, transition | ~15-25 minutes |
 | `python -m pytest tests/` | calibration tests (no network, no solve) | seconds |
+
+`what_if.py` takes `--pension-age`, `--consumption-tax` and `--benefits`, alone or together, and `--earnings japan` for Japanese earnings profiles ({doc}`../calibration/earnings`).
 
 The pension-age (`analysis_retirement_age*.py`) and replacement-rate (`analysis_replacement_rate*.py`) reforms follow the same pattern.
 

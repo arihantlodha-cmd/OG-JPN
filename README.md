@@ -146,6 +146,7 @@ ogjpn/
   income_tax.py    progressive labor tax (NTA data) and effective capital tax
   pension_params.py  Japan's two-tier pension formula and the yen anchor
   reporting.py     crowding-in and NPV summaries for the write-ups
+  earnings.py      earnings by age and group from the 2025 wage survey (option)
   wealth.py        Japan's initial wealth-by-age distribution (2019 survey)
   data/            NTA bracket data and steady-state labor shares by age
   constants.py     country code (392) and metadata
@@ -173,6 +174,7 @@ This pulls OG-Core (0.24.6 or later) from PyPI.
 Then:
 
 ```
+python examples/what_if.py --pension-age 70   # long-run effect of one change, about a minute
 python examples/run_ogjpn_ss.py    # steady state + validation
 python examples/run_ogjpn_tpi.py   # baseline transition
 python -m pytest tests/            # calibration tests

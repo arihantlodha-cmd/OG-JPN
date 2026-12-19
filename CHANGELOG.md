@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- `examples/what_if.py`: the long-run effect of a pension age, consumption tax or benefit change in one command.
 - Japanese earnings profiles from the 2025 Basic Survey on Wage Structure, as an option (ogjpn.earnings). Off by default.
 - Basic pension boost scenarios: the macroeconomic slide applied by lifetime-income group (scripts/pension_boost*.py).
 - Pension age transitions keep pensions already in payment (earlier results stopped them; documentation corrected).
