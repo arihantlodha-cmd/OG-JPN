@@ -19,10 +19,19 @@ Phase status:
     and spread from the Basic Survey on Wage Structure (ogjpn.earnings)
 """
 
+import warnings
+
 import numpy as np
+import requests
 from ogcore import demographics
 
-from ogjpn import earnings, macro_params, pension_params, tax_params
+from ogjpn import (
+    demographics_snapshot,
+    earnings,
+    macro_params,
+    pension_params,
+    tax_params,
+)
 from ogjpn.constants import UN_COUNTRY_CODE
 
 # Initial guess for OG-Core's model-to-currency factor when the model is
@@ -125,24 +134,39 @@ class Calibration:
 
         self.demographic_params = None
         if use_demographics:
-            # Japan demographics from UN WPP data (country code 392).
-            # Requires a UN API token; without one, OG-Core's offline
-            # mirror does not currently include Japan.
-            self.demographic_params = demographics.get_pop_objs(
-                p.E,
-                p.S,
-                p.T,
-                0,
-                99,
-                country_id=UN_COUNTRY_CODE,
-                initial_data_year=p.start_year - 1,
-                final_data_year=p.start_year + 1,
-                # income group shares (lambdas) so the demographic arrays
-                # come back J-wide and match the model's J income groups
-                income_percentiles=np.asarray(p.lambdas).ravel(),
-                GraphDiag=False,
-                download_path=demographic_data_path,
-            )
+            # Japan demographics from UN WPP data (country code 392): the UN
+            # API with a token, otherwise OG-Core's offline mirror. Both need
+            # a network, so a saved copy covers failed downloads.
+            try:
+                self.demographic_params = demographics.get_pop_objs(
+                    p.E,
+                    p.S,
+                    p.T,
+                    0,
+                    99,
+                    country_id=UN_COUNTRY_CODE,
+                    initial_data_year=p.start_year - 1,
+                    final_data_year=p.start_year + 1,
+                    # income group shares (lambdas) so the demographic arrays
+                    # come back J-wide and match the model's J income groups
+                    income_percentiles=np.asarray(p.lambdas).ravel(),
+                    GraphDiag=False,
+                    download_path=demographic_data_path,
+                )
+            except (
+                requests.exceptions.ConnectionError,
+                requests.exceptions.Timeout,
+            ):
+                if not demographics_snapshot.matches(p):
+                    raise
+                warnings.warn(
+                    "Could not download the UN population data. Using the "
+                    "saved copy from December 2026 "
+                    "(ogjpn/data/demographics_2025.npz).",
+                    UserWarning,
+                    stacklevel=2,
+                )
+                self.demographic_params = demographics_snapshot.load(p)
 
         self.earnings_params = {}
         if earnings_profiles != "default":

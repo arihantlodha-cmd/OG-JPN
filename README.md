@@ -185,7 +185,8 @@ code 392). Japan is in OG-Core's offline data mirror
 ([EAPD-DRB/Population-Data](https://github.com/EAPD-DRB/Population-Data),
 added by OG-JPN in PR #14), so the model runs without a UN API token. A
 free UN Data Portal token, saved as `~/.config/og/un_api_token.txt`, pulls
-the live data instead.
+the live data instead. If the download fails, the default 2025 set-up uses a
+saved copy of the same parameters and warns you.
 
 ## Roadmap
 

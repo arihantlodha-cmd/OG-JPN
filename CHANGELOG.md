@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Works without a network: if the UN population download fails, a saved copy is used, with a warning (ogjpn.demographics_snapshot).
 - `ogjpn.pension_age.phase_in()`: pension age increases phased in by birth year.
 - `examples/what_if.py`: the long-run effect of a pension age, consumption tax or benefit change in one command.
 - Japanese earnings profiles from the 2025 Basic Survey on Wage Structure, as an option (ogjpn.earnings). Off by default.

@@ -19,7 +19,7 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Topic :: Scientific/Engineering",
 ]
-dependencies = ["ogcore>=0.24.6"]
+dependencies = ["ogcore>=0.24.6", "requests"]
 
 [project.optional-dependencies]
 dev = ["pytest>=6.0", "pytest-cov", "ruff"]
@@ -37,7 +37,7 @@ Issues = "https://github.com/arihantlodha-cmd/OG-JPN/issues"
 include = ["ogjpn*"]
 
 [tool.setuptools.package-data]
-ogjpn = ["data/*.csv"]
+ogjpn = ["data/*.csv", "data/*.npz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
