@@ -17,6 +17,8 @@ Phase status:
     token (see README); optional so the pipeline still runs without it
   - earnings: OG-Core's US-based profiles by default, or Japanese age shape
     and spread from the Basic Survey on Wage Structure (ogjpn.earnings)
+  - work in old age: OG-Core's default disutility of work, or factors that
+    match Japanese employment rates by age (ogjpn.work_by_age)
 """
 
 import warnings
@@ -31,6 +33,7 @@ from ogjpn import (
     macro_params,
     pension_params,
     tax_params,
+    work_by_age,
 )
 from ogjpn.constants import UN_COUNTRY_CODE
 
@@ -84,6 +87,7 @@ class Calibration:
         pension="japan",
         labor_share=None,
         earnings_profiles="default",
+        old_age_work="default",
     ):
         """
         Args:
@@ -108,6 +112,9 @@ class Calibration:
                 matrix, "japan" for Japanese age shape and spread, or
                 "japan_shape" for the age shape only (ogjpn.earnings). The
                 Japanese options need use_demographics=True
+            old_age_work (str): "default" for OG-Core's disutility of work, or
+                "japan" to match employment rates by age from 60 in the 2025
+                Labour Force Survey (ogjpn.work_by_age)
         """
         if earnings_profiles not in ("default", "japan", "japan_shape"):
             raise ValueError(
@@ -115,6 +122,8 @@ class Calibration:
             )
         if earnings_profiles != "default" and not use_demographics:
             raise ValueError("Japanese earnings need use_demographics=True")
+        if old_age_work not in ("default", "japan"):
+            raise ValueError("old_age_work must be 'default' or 'japan'")
         self.macro_params = macro_params.get_macro_params(income_tax, pension)
         self.pension_params = {}
         mean_income = float(p.mean_income_data)
@@ -180,6 +189,14 @@ class Calibration:
         if earnings_profiles == "japan":
             self.earnings_params.update(JAPAN_EARNINGS_GUESSES)
 
+        self.work_params = {}
+        if old_age_work == "japan":
+            # chi_n has one row per period; the default is the same in all.
+            chi_n = np.atleast_2d(np.asarray(p.chi_n))[0]
+            self.work_params["chi_n"] = work_by_age.get_chi_n(
+                chi_n, earnings_profiles
+            ).tolist()
+
     def get_dict(self):
         """
         Return the calibrated parameters as a dict. Apply it with
@@ -191,6 +208,7 @@ class Calibration:
         calibrated.update(self.tax_params)
         calibrated.update(self.pension_params)
         calibrated.update(self.earnings_params)
+        calibrated.update(self.work_params)
         if self.demographic_params is not None:
             # get_pop_objs returns exactly the demographic parameters that
             # update_specifications accepts, so pass them all through.

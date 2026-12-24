@@ -147,6 +147,7 @@ ogjpn/
   pension_params.py  Japan's two-tier pension formula and the yen anchor
   reporting.py     crowding-in and NPV summaries for the write-ups
   earnings.py      earnings by age and group from the 2025 wage survey (option)
+  work_by_age.py   work from age 60 matched to employment rates by age (option)
   wealth.py        Japan's initial wealth-by-age distribution (2019 survey)
   data/            NTA bracket data and steady-state labor shares by age
   constants.py     country code (392) and metadata

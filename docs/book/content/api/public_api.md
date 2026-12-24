@@ -58,3 +58,17 @@ The `ogjpn` package is the Japan calibration layer. Each module returns paramete
 .. automodule:: ogjpn.constants
    :members:
 ```
+
+## `ogjpn.earnings`
+
+```{eval-rst}
+.. automodule:: ogjpn.earnings
+   :members:
+```
+
+## `ogjpn.work_by_age`
+
+```{eval-rst}
+.. automodule:: ogjpn.work_by_age
+   :members:
+```

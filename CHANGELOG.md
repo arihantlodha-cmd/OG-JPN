@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Work from age 60 can be matched to Japanese employment rates by age (`old_age_work="japan"`, ogjpn.work_by_age). Off by default.
 - Works without a network: if the UN population download fails, a saved copy is used, with a warning (ogjpn.demographics_snapshot).
 - `ogjpn.pension_age.phase_in()`: pension age increases phased in by birth year.
 - `examples/what_if.py`: the long-run effect of a pension age, consumption tax or benefit change in one command.

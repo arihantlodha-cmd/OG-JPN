@@ -39,6 +39,12 @@ def parse_args(argv=None):
         default="default",
         help="earnings profiles, used on both sides (see ogjpn.earnings)",
     )
+    a.add_argument(
+        "--old-age-work",
+        choices=("default", "japan"),
+        default="default",
+        help="work from age 60, used on both sides (see ogjpn.work_by_age)",
+    )
     args = a.parse_args(argv)
     for name, low, high in (
         ("pension_age", 60, 75),
@@ -104,7 +110,10 @@ def main(argv=None):
     p0 = Specifications(baseline=True, num_workers=1)
     p0.update_specifications({"start_year": START_YEAR})
     calibrated = calibrate.Calibration(
-        p0, use_demographics=True, earnings_profiles=args.earnings
+        p0,
+        use_demographics=True,
+        earnings_profiles=args.earnings,
+        old_age_work=args.old_age_work,
     ).get_dict()
     with tempfile.TemporaryDirectory() as tmp:
         base = solve(calibrated, {}, os.path.join(tmp, "base"))

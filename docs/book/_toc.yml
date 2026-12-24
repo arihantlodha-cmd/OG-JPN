@@ -13,6 +13,7 @@ parts:
   - file: content/calibration/pensions
   - file: content/calibration/wealth
   - file: content/calibration/earnings
+  - file: content/calibration/work_by_age
   - file: content/calibration/validation
 - caption: Policy results
   chapters:
