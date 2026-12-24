@@ -8,7 +8,7 @@ OG-Core's default earnings profiles come from US tax data. `ogjpn.earnings` can 
 | Spread at ages 20 to 64 (Gini) | 0.39 | 0.23 |
 
 ```python
-Calibration(p, earnings_profiles="japan")        # age shape and spread
+Calibration(p, earnings_profiles="japan")  # age shape and spread
 Calibration(p, earnings_profiles="japan_shape")  # age shape only
 ```
 
