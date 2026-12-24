@@ -213,6 +213,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../../content/calibration/taxes.html">Taxes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../content/calibration/pensions.html">Public pensions and the yen anchor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../content/calibration/wealth.html">Initial distribution of household wealth</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../content/calibration/earnings.html">Earnings by age and group</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../content/calibration/work_by_age.html">Work in old age</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../content/calibration/validation.html">Validation against Japan</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Policy results</span></p>
@@ -344,12 +346,26 @@
 <span class="sd">    (ogjpn.tax_params)</span>
 <span class="sd">  - demographics: live UN data by country code 392, requires a UN API</span>
 <span class="sd">    token (see README); optional so the pipeline still runs without it</span>
+<span class="sd">  - earnings: OG-Core's US-based profiles by default, or Japanese age shape</span>
+<span class="sd">    and spread from the Basic Survey on Wage Structure (ogjpn.earnings)</span>
+<span class="sd">  - work in old age: OG-Core's default disutility of work, or factors that</span>
+<span class="sd">    match Japanese employment rates by age (ogjpn.work_by_age)</span>
 <span class="sd">"""</span>
 
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ogcore</span><span class="w"> </span><span class="kn">import</span> <span class="n">demographics</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">ogjpn</span><span class="w"> </span><span class="kn">import</span> <span class="n">macro_params</span><span class="p">,</span> <span class="n">pension_params</span><span class="p">,</span> <span class="n">tax_params</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ogjpn</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">demographics_snapshot</span><span class="p">,</span>
+    <span class="n">earnings</span><span class="p">,</span>
+    <span class="n">macro_params</span><span class="p">,</span>
+    <span class="n">pension_params</span><span class="p">,</span>
+    <span class="n">tax_params</span><span class="p">,</span>
+    <span class="n">work_by_age</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ogjpn.constants</span><span class="w"> </span><span class="kn">import</span> <span class="n">UN_COUNTRY_CODE</span>
 
 <span class="c1"># Initial guess for OG-Core's model-to-currency factor when the model is</span>
@@ -359,6 +375,15 @@
 <span class="c1"># does not converge from a guess at that cap, so update_specs sets it</span>
 <span class="c1"># directly on the Specifications object.</span>
 <span class="n">FACTOR_GUESS_JPY</span> <span class="o">=</span> <span class="mf">6.7e6</span>
+<span class="c1"># Solver starting points for earnings_profiles="japan", from its solved steady</span>
+<span class="c1"># state. The default guesses do not converge with these profiles. They affect</span>
+<span class="c1"># only where the search starts: the solution is checked the same way.</span>
+<span class="n">JAPAN_EARNINGS_GUESSES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"initial_guess_r_SS"</span><span class="p">:</span> <span class="mf">0.0414</span><span class="p">,</span>
+    <span class="s2">"initial_guess_TR_SS"</span><span class="p">:</span> <span class="mf">0.0864</span><span class="p">,</span>
+    <span class="s2">"initial_guess_factor_SS"</span><span class="p">:</span> <span class="mf">6288209.0</span><span class="p">,</span>
+<span class="p">}</span>
+
 <span class="n">_DIRECT_KEYS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"initial_guess_factor_SS"</span><span class="p">,)</span>
 
 
@@ -397,6 +422,8 @@
         <span class="n">income_tax</span><span class="o">=</span><span class="s2">"progressive"</span><span class="p">,</span>
         <span class="n">pension</span><span class="o">=</span><span class="s2">"japan"</span><span class="p">,</span>
         <span class="n">labor_share</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+        <span class="n">earnings_profiles</span><span class="o">=</span><span class="s2">"default"</span><span class="p">,</span>
+        <span class="n">old_age_work</span><span class="o">=</span><span class="s2">"default"</span><span class="p">,</span>
     <span class="p">):</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Args:</span>
@@ -417,7 +444,22 @@
 <span class="sd">            labor_share (array_like): labor share of income by age for the</span>
 <span class="sd">                progressive income tax; defaults to the stored steady-state</span>
 <span class="sd">                shares (see scripts/calibrate_labor_share.py)</span>
+<span class="sd">            earnings_profiles (str): "default" for OG-Core's US-based ability</span>
+<span class="sd">                matrix, "japan" for Japanese age shape and spread, or</span>
+<span class="sd">                "japan_shape" for the age shape only (ogjpn.earnings). The</span>
+<span class="sd">                Japanese options need use_demographics=True</span>
+<span class="sd">            old_age_work (str): "default" for OG-Core's disutility of work, or</span>
+<span class="sd">                "japan" to match employment rates by age from 60 in the 2025</span>
+<span class="sd">                Labour Force Survey (ogjpn.work_by_age)</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="n">earnings_profiles</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"default"</span><span class="p">,</span> <span class="s2">"japan"</span><span class="p">,</span> <span class="s2">"japan_shape"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"earnings_profiles must be 'default', 'japan' or 'japan_shape'"</span>
+            <span class="p">)</span>
+        <span class="k">if</span> <span class="n">earnings_profiles</span> <span class="o">!=</span> <span class="s2">"default"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">use_demographics</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"Japanese earnings need use_demographics=True"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">old_age_work</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"default"</span><span class="p">,</span> <span class="s2">"japan"</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"old_age_work must be 'default' or 'japan'"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">macro_params</span> <span class="o">=</span> <span class="n">macro_params</span><span class="o">.</span><span class="n">get_macro_params</span><span class="p">(</span><span class="n">income_tax</span><span class="p">,</span> <span class="n">pension</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">pension_params</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="n">mean_income</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">mean_income_data</span><span class="p">)</span>
@@ -437,24 +479,59 @@
 
         <span class="bp">self</span><span class="o">.</span><span class="n">demographic_params</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="n">use_demographics</span><span class="p">:</span>
-            <span class="c1"># Japan demographics from UN WPP data (country code 392).</span>
-            <span class="c1"># Requires a UN API token; without one, OG-Core's offline</span>
-            <span class="c1"># mirror does not currently include Japan.</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">demographic_params</span> <span class="o">=</span> <span class="n">demographics</span><span class="o">.</span><span class="n">get_pop_objs</span><span class="p">(</span>
-                <span class="n">p</span><span class="o">.</span><span class="n">E</span><span class="p">,</span>
-                <span class="n">p</span><span class="o">.</span><span class="n">S</span><span class="p">,</span>
-                <span class="n">p</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
-                <span class="mi">0</span><span class="p">,</span>
-                <span class="mi">99</span><span class="p">,</span>
-                <span class="n">country_id</span><span class="o">=</span><span class="n">UN_COUNTRY_CODE</span><span class="p">,</span>
-                <span class="n">initial_data_year</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">start_year</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
-                <span class="n">final_data_year</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">start_year</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
-                <span class="c1"># income group shares (lambdas) so the demographic arrays</span>
-                <span class="c1"># come back J-wide and match the model's J income groups</span>
-                <span class="n">income_percentiles</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">lambdas</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
-                <span class="n">GraphDiag</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
-                <span class="n">download_path</span><span class="o">=</span><span class="n">demographic_data_path</span><span class="p">,</span>
-            <span class="p">)</span>
+            <span class="c1"># Japan demographics from UN WPP data (country code 392): the UN</span>
+            <span class="c1"># API with a token, otherwise OG-Core's offline mirror. Both need</span>
+            <span class="c1"># a network, so a saved copy covers failed downloads.</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">demographic_params</span> <span class="o">=</span> <span class="n">demographics</span><span class="o">.</span><span class="n">get_pop_objs</span><span class="p">(</span>
+                    <span class="n">p</span><span class="o">.</span><span class="n">E</span><span class="p">,</span>
+                    <span class="n">p</span><span class="o">.</span><span class="n">S</span><span class="p">,</span>
+                    <span class="n">p</span><span class="o">.</span><span class="n">T</span><span class="p">,</span>
+                    <span class="mi">0</span><span class="p">,</span>
+                    <span class="mi">99</span><span class="p">,</span>
+                    <span class="n">country_id</span><span class="o">=</span><span class="n">UN_COUNTRY_CODE</span><span class="p">,</span>
+                    <span class="n">initial_data_year</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">start_year</span> <span class="o">-</span> <span class="mi">1</span><span class="p">,</span>
+                    <span class="n">final_data_year</span><span class="o">=</span><span class="n">p</span><span class="o">.</span><span class="n">start_year</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+                    <span class="c1"># income group shares (lambdas) so the demographic arrays</span>
+                    <span class="c1"># come back J-wide and match the model's J income groups</span>
+                    <span class="n">income_percentiles</span><span class="o">=</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">lambdas</span><span class="p">)</span><span class="o">.</span><span class="n">ravel</span><span class="p">(),</span>
+                    <span class="n">GraphDiag</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+                    <span class="n">download_path</span><span class="o">=</span><span class="n">demographic_data_path</span><span class="p">,</span>
+                <span class="p">)</span>
+            <span class="k">except</span> <span class="p">(</span>
+                <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">ConnectionError</span><span class="p">,</span>
+                <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">Timeout</span><span class="p">,</span>
+            <span class="p">):</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">demographics_snapshot</span><span class="o">.</span><span class="n">matches</span><span class="p">(</span><span class="n">p</span><span class="p">):</span>
+                    <span class="k">raise</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="s2">"Could not download the UN population data. Using the "</span>
+                    <span class="s2">"saved copy from December 2026 "</span>
+                    <span class="s2">"(ogjpn/data/demographics_2025.npz)."</span><span class="p">,</span>
+                    <span class="ne">UserWarning</span><span class="p">,</span>
+                    <span class="n">stacklevel</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">demographic_params</span> <span class="o">=</span> <span class="n">demographics_snapshot</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">p</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">earnings_params</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">earnings_profiles</span> <span class="o">!=</span> <span class="s2">"default"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">earnings_params</span><span class="p">[</span><span class="s2">"e"</span><span class="p">]</span> <span class="o">=</span> <span class="n">earnings</span><span class="o">.</span><span class="n">get_e</span><span class="p">(</span>
+                <span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">e</span><span class="p">)[</span><span class="mi">0</span><span class="p">],</span>
+                <span class="n">p</span><span class="o">.</span><span class="n">lambdas</span><span class="p">,</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">demographic_params</span><span class="p">[</span><span class="s2">"omega_SS"</span><span class="p">],</span>
+                <span class="n">p</span><span class="o">.</span><span class="n">starting_age</span><span class="p">,</span>
+                <span class="n">spread</span><span class="o">=</span><span class="s2">"japan"</span> <span class="k">if</span> <span class="n">earnings_profiles</span> <span class="o">==</span> <span class="s2">"japan"</span> <span class="k">else</span> <span class="s2">"default"</span><span class="p">,</span>
+            <span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">earnings_profiles</span> <span class="o">==</span> <span class="s2">"japan"</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">earnings_params</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">JAPAN_EARNINGS_GUESSES</span><span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">work_params</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">old_age_work</span> <span class="o">==</span> <span class="s2">"japan"</span><span class="p">:</span>
+            <span class="c1"># chi_n has one row per period; the default is the same in all.</span>
+            <span class="n">chi_n</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">atleast_2d</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">asarray</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">chi_n</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">work_params</span><span class="p">[</span><span class="s2">"chi_n"</span><span class="p">]</span> <span class="o">=</span> <span class="n">work_by_age</span><span class="o">.</span><span class="n">get_chi_n</span><span class="p">(</span>
+                <span class="n">chi_n</span><span class="p">,</span> <span class="n">earnings_profiles</span>
+            <span class="p">)</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
 
 <div class="viewcode-block" id="Calibration.get_dict">
 <a class="viewcode-back" href="../../content/api/public_api.html#ogjpn.calibrate.Calibration.get_dict">[docs]</a>
@@ -468,6 +545,8 @@
         <span class="n">calibrated</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">macro_params</span><span class="p">)</span>
         <span class="n">calibrated</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">tax_params</span><span class="p">)</span>
         <span class="n">calibrated</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">pension_params</span><span class="p">)</span>
+        <span class="n">calibrated</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">earnings_params</span><span class="p">)</span>
+        <span class="n">calibrated</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">work_params</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">demographic_params</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># get_pop_objs returns exactly the demographic parameters that</span>
             <span class="c1"># update_specifications accepts, so pass them all through.</span>

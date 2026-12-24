@@ -11,6 +11,7 @@
 * **OECD.** *Taxing Wages 2025*.
 * **PwC.** *Worldwide Tax Summaries: Japan* (individual and corporate taxes). JETRO, corporate tax rates.
 * **Statistics Bureau of Japan.** *2019年全国家計構造調査 結果の概要* (2019 National Survey of Family Income, Consumption and Wealth, summary of results), 18 May 2021. https://www.stat.go.jp/data/zenkokukakei/2019/pdf/gaiyou0518.pdf
+* **Statistics Bureau of Japan.** *Labour Force Survey*, 2025 yearly average results: employment rates by age. https://www.stat.go.jp/data/roudou/sokuhou/nen/ft/pdf/gaiyou.pdf
 * **United Nations, Department of Economic and Social Affairs, Population Division.** *World Population Prospects*, via the UN Data Portal and the EAPD-DRB/Population-Data mirror.
 
 ## Models

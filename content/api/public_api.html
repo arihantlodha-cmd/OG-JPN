@@ -218,6 +218,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../calibration/taxes.html">Taxes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/pensions.html">Public pensions and the yen anchor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/wealth.html">Initial distribution of household wealth</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../calibration/earnings.html">Earnings by age and group</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../calibration/work_by_age.html">Work in old age</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/validation.html">Validation against Japan</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Policy results</span></p>
@@ -375,6 +377,19 @@
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogjpn.constants"><code class="docutils literal notranslate"><span class="pre">ogjpn.constants</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogjpn.earnings"><code class="docutils literal notranslate"><span class="pre">ogjpn.earnings</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.earnings.get_e"><code class="docutils literal notranslate"><span class="pre">get_e()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.earnings.gini"><code class="docutils literal notranslate"><span class="pre">gini()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.earnings.pay_by_age"><code class="docutils literal notranslate"><span class="pre">pay_by_age()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.earnings.survey_gini"><code class="docutils literal notranslate"><span class="pre">survey_gini()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogjpn.work_by_age"><code class="docutils literal notranslate"><span class="pre">ogjpn.work_by_age</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.work_by_age.get_chi_n"><code class="docutils literal notranslate"><span class="pre">get_chi_n()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.work_by_age.get_factors"><code class="docutils literal notranslate"><span class="pre">get_factors()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.work_by_age.targets"><code class="docutils literal notranslate"><span class="pre">targets()</span></code></a></li>
+</ul>
+</li>
 </ul>
             </nav>
         </div>
@@ -406,12 +421,16 @@ corporate, and consumption taxes from published Japanese rates
 (ogjpn.tax_params)</p></li>
 <li><p>demographics: live UN data by country code 392, requires a UN API
 token (see README); optional so the pipeline still runs without it</p></li>
+<li><p>earnings: OG-Core’s US-based profiles by default, or Japanese age shape
+and spread from the Basic Survey on Wage Structure (ogjpn.earnings)</p></li>
+<li><p>work in old age: OG-Core’s default disutility of work, or factors that
+match Japanese employment rates by age (ogjpn.work_by_age)</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py class">
 <dt class="sig sig-object py" id="ogjpn.calibrate.Calibration">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ogjpn.calibrate.</span></span><span class="sig-name descname"><span class="pre">Calibration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_demographics</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">demographic_data_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">income_tax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'progressive'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pension</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'japan'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labor_share</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogjpn/calibrate.html#Calibration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogjpn.calibrate.Calibration" title="Link to this definition">#</a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">ogjpn.calibrate.</span></span><span class="sig-name descname"><span class="pre">Calibration</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">use_demographics</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">demographic_data_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">income_tax</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'progressive'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pension</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'japan'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labor_share</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">earnings_profiles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">old_age_work</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogjpn/calibrate.html#Calibration"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogjpn.calibrate.Calibration" title="Link to this definition">#</a></dt>
 <dd><p>OG-Japan calibration built on top of an OG-Core Specifications.</p>
 <dl class="py method">
 <dt class="sig sig-object py" id="ogjpn.calibrate.Calibration.get_dict">
@@ -999,6 +1018,125 @@ the 2019 survey’s age bands.</p>
 <span id="ogjpn-constants"></span><h2><code class="docutils literal notranslate"><span class="pre">ogjpn.constants</span></code><a class="headerlink" href="#module-ogjpn.constants" title="Link to this heading">#</a></h2>
 <p>Country constants for OG-Japan (OG-JPN).</p>
 </section>
+<section id="module-ogjpn.earnings">
+<span id="ogjpn-earnings"></span><h2><code class="docutils literal notranslate"><span class="pre">ogjpn.earnings</span></code><a class="headerlink" href="#module-ogjpn.earnings" title="Link to this heading">#</a></h2>
+<p>Earnings profiles for the seven lifetime-income groups, from Japanese data.</p>
+<p>OG-Core’s default ability matrix <code class="docutils literal notranslate"><span class="pre">e</span></code> is estimated on US tax data. This
+module keeps its groups but replaces two features with Japanese ones:</p>
+<ul class="simple">
+<li><p><strong>Age shape (data).</strong> Mean scheduled monthly pay of full-time workers by
+five-year age band, Basic Survey on Wage Structure 2025 (賃金構造基本統計
+調査), Ministry of Health, Labour and Welfare, table 2, both sexes. Values
+sit at band midpoints with monotone interpolation between them, and are
+flat below the first midpoint. No band is published after 65 to 69, so
+beyond 67 each group follows OG-Core’s proportional change.</p></li>
+<li><p><strong>Spread (data).</strong> Log distances from the age mean are multiplied by one
+number so that the Gini coefficient of the profiles at ages 20 to 64
+equals that of scheduled pay across all full-time workers in the same
+survey (appendix table 3). <code class="docutils literal notranslate"><span class="pre">spread=&quot;default&quot;</span></code> skips this step.</p></li>
+</ul>
+<p>The population-weighted mean of <code class="docutils literal notranslate"><span class="pre">e</span></code> is unchanged, so units are comparable.</p>
+<p>Known limits, stated rather than hidden:</p>
+<ul class="simple">
+<li><p>Full-time employees only. Bonuses, part-time workers and the self-employed
+are left out, so the spread is probably too small. Running both values of
+<code class="docutils literal notranslate"><span class="pre">spread</span></code> brackets this.</p></li>
+<li><p>One cross-section, used as a lifetime profile that does not change.</p></li>
+<li><p>The seven groups are OG-Core’s. Japan publishes no lifetime-income groups.</p></li>
+</ul>
+<dl class="py function">
+<dt class="sig sig-object py" id="ogjpn.earnings.get_e">
+<span class="sig-prename descclassname"><span class="pre">ogjpn.earnings.</span></span><span class="sig-name descname"><span class="pre">get_e</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">default_e</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lambdas</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">omega_SS</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">starting_age</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">20</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">spread</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'japan'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogjpn/earnings.html#get_e"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogjpn.earnings.get_e" title="Link to this definition">#</a></dt>
+<dd><p>Build the S x J ability matrix.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>default_e</strong> (<em>array_like</em>) – OG-Core’s ability matrix, S x J</p></li>
+<li><p><strong>lambdas</strong> (<em>array_like</em>) – group shares, length J</p></li>
+<li><p><strong>omega_SS</strong> (<em>array_like</em>) – steady-state population, length S or S x J</p></li>
+<li><p><strong>starting_age</strong> (<em>int</em>) – age of the first model period</p></li>
+<li><p><strong>spread</strong> (<em>str</em>) – “japan” or “default”</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>S x J ability matrix</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogjpn.earnings.gini">
+<span class="sig-prename descclassname"><span class="pre">ogjpn.earnings.</span></span><span class="sig-name descname"><span class="pre">gini</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">x</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weights</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogjpn/earnings.html#gini"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogjpn.earnings.gini" title="Link to this definition">#</a></dt>
+<dd><p>Gini coefficient of values <code class="docutils literal notranslate"><span class="pre">x</span></code> with the given weights.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogjpn.earnings.pay_by_age">
+<span class="sig-prename descclassname"><span class="pre">ogjpn.earnings.</span></span><span class="sig-name descname"><span class="pre">pay_by_age</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ages</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogjpn/earnings.html#pay_by_age"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogjpn.earnings.pay_by_age" title="Link to this definition">#</a></dt>
+<dd><p>Mean pay at each age relative to the all-age mean (flat after 67).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogjpn.earnings.survey_gini">
+<span class="sig-prename descclassname"><span class="pre">ogjpn.earnings.</span></span><span class="sig-name descname"><span class="pre">survey_gini</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogjpn/earnings.html#survey_gini"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogjpn.earnings.survey_gini" title="Link to this definition">#</a></dt>
+<dd><p>Gini of scheduled pay across full-time workers, from pay bands.</p>
+<p>Bands are placed at their midpoints. The open top band is set so that
+the published mean is matched.</p>
+</dd></dl>
+
+</section>
+<section id="module-ogjpn.work_by_age">
+<span id="ogjpn-work-by-age"></span><h2><code class="docutils literal notranslate"><span class="pre">ogjpn.work_by_age</span></code><a class="headerlink" href="#module-ogjpn.work_by_age" title="Link to this heading">#</a></h2>
+<p>Work in old age, matched to Japanese employment rates (option).</p>
+<p>OG-Core’s default disutility of work is a US calibration. With it, OG-Japan’s
+people aged 75 and over work 45 to 50 percent of the hours of people aged 55
+to 59. Japan’s 2025 Labour Force Survey has 12.6 percent of them
+employed, against 83.9 percent at 55 to 59, a ratio of 0.15.</p>
+<p><code class="docutils literal notranslate"><span class="pre">get_chi_n()</span></code> multiplies OG-Core’s disutility of work by one factor per age
+from 60. The factors are stored in <code class="docutils literal notranslate"><span class="pre">data/work_by_age_factors.csv</span></code>. They were
+fitted in the steady state, with each earnings option, until average hours
+relative to ages 55 to 59 were within 1 percent of the employment rates
+relative to ages 55 to 59.</p>
+<p>Limits: employment rates ignore the shorter hours of older workers, so work in
+old age is probably still too high. The factors differ by age, not by income
+group. They fit this calibration, so a different one needs a new fit.</p>
+<dl class="py function">
+<dt class="sig sig-object py" id="ogjpn.work_by_age.get_chi_n">
+<span class="sig-prename descclassname"><span class="pre">ogjpn.work_by_age.</span></span><span class="sig-name descname"><span class="pre">get_chi_n</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chi_n</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">earnings_profiles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogjpn/work_by_age.html#get_chi_n"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogjpn.work_by_age.get_chi_n" title="Link to this definition">#</a></dt>
+<dd><p>Scale the disutility of work from age 60.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>chi_n</strong> (<em>array_like</em>) – disutility of work for the 80 ages 20 to 99</p></li>
+<li><p><strong>earnings_profiles</strong> (<em>str</em>) – the earnings option in use, as in
+<code class="docutils literal notranslate"><span class="pre">ogjpn.calibrate.Calibration</span></code></p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>the scaled disutility of work, length 80</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Numpy array</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogjpn.work_by_age.get_factors">
+<span class="sig-prename descclassname"><span class="pre">ogjpn.work_by_age.</span></span><span class="sig-name descname"><span class="pre">get_factors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">earnings_profiles</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogjpn/work_by_age.html#get_factors"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogjpn.work_by_age.get_factors" title="Link to this definition">#</a></dt>
+<dd><p>Stored factors on the disutility of work for ages 20 to 99.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="ogjpn.work_by_age.targets">
+<span class="sig-prename descclassname"><span class="pre">ogjpn.work_by_age.</span></span><span class="sig-name descname"><span class="pre">targets</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../../_modules/ogjpn/work_by_age.html#targets"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#ogjpn.work_by_age.targets" title="Link to this definition">#</a></dt>
+<dd><p>Hours relative to ages 55 to 59, by age from 60 to 99.</p>
+</dd></dl>
+
+</section>
 </section>
 
     <script type="text/x-thebe-config">
@@ -1113,6 +1251,19 @@ the 2019 survey’s age bands.</p>
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogjpn.constants"><code class="docutils literal notranslate"><span class="pre">ogjpn.constants</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogjpn.earnings"><code class="docutils literal notranslate"><span class="pre">ogjpn.earnings</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.earnings.get_e"><code class="docutils literal notranslate"><span class="pre">get_e()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.earnings.gini"><code class="docutils literal notranslate"><span class="pre">gini()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.earnings.pay_by_age"><code class="docutils literal notranslate"><span class="pre">pay_by_age()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.earnings.survey_gini"><code class="docutils literal notranslate"><span class="pre">survey_gini()</span></code></a></li>
+</ul>
+</li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#module-ogjpn.work_by_age"><code class="docutils literal notranslate"><span class="pre">ogjpn.work_by_age</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.work_by_age.get_chi_n"><code class="docutils literal notranslate"><span class="pre">get_chi_n()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.work_by_age.get_factors"><code class="docutils literal notranslate"><span class="pre">get_factors()</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#ogjpn.work_by_age.targets"><code class="docutils literal notranslate"><span class="pre">targets()</span></code></a></li>
+</ul>
+</li>
 </ul>
   </nav></div>
 

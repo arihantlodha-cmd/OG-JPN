@@ -218,6 +218,8 @@
 <li class="toctree-l1"><a class="reference internal" href="../calibration/taxes.html">Taxes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/pensions.html">Public pensions and the yen anchor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/wealth.html">Initial distribution of household wealth</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../calibration/earnings.html">Earnings by age and group</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../calibration/work_by_age.html">Work in old age</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../calibration/validation.html">Validation against Japan</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Policy results</span></p>
@@ -333,6 +335,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#demographic-data">Demographic data</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-the-model">Running the model</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#using-the-calibration-in-your-own-scripts">Using the calibration in your own scripts</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phasing-in-a-later-pension-age">Phasing in a later pension age</a></li>
 </ul>
             </nav>
         </div>
@@ -376,29 +379,34 @@
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/run_ogjpn_ss.py</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/what_if.py</span> <span class="pre">--pension-age</span> <span class="pre">70</span></code></p></td>
+<td><p>long-run effect of a pension age, consumption tax or benefit change</p></td>
+<td><p>about a minute</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/run_ogjpn_ss.py</span></code></p></td>
 <td><p>solve and validate the steady state</p></td>
 <td><p>~10 seconds</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/run_ogjpn_tpi.py</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/run_ogjpn_tpi.py</span></code></p></td>
 <td><p>solve the baseline transition path</p></td>
 <td><p>~4-6 minutes</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/analysis_consumption_tax.py</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/analysis_consumption_tax.py</span></code></p></td>
 <td><p>consumption-tax reform, steady state</p></td>
 <td><p>under a minute</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/analysis_consumption_tax_tpi.py</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">examples/analysis_consumption_tax_tpi.py</span></code></p></td>
 <td><p>consumption-tax reform, transition</p></td>
 <td><p>~15-25 minutes</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pytest</span> <span class="pre">tests/</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">python</span> <span class="pre">-m</span> <span class="pre">pytest</span> <span class="pre">tests/</span></code></p></td>
 <td><p>calibration tests (no network, no solve)</p></td>
 <td><p>seconds</p></td>
 </tr>
 </tbody>
 </table>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">what_if.py</span></code> takes <code class="docutils literal notranslate"><span class="pre">--pension-age</span></code>, <code class="docutils literal notranslate"><span class="pre">--consumption-tax</span></code> and <code class="docutils literal notranslate"><span class="pre">--benefits</span></code>, alone or together, and <code class="docutils literal notranslate"><span class="pre">--earnings</span> <span class="pre">japan</span></code> for Japanese earnings profiles (<a class="reference internal" href="../calibration/earnings.html"><span class="doc">Earnings by age and group</span></a>).</p>
 <p>The pension-age (<code class="docutils literal notranslate"><span class="pre">analysis_retirement_age*.py</span></code>) and replacement-rate (<code class="docutils literal notranslate"><span class="pre">analysis_replacement_rate*.py</span></code>) reforms follow the same pattern.</p>
 <p><code class="docutils literal notranslate"><span class="pre">run_ogjpn_tpi.py</span></code> takes <code class="docutils literal notranslate"><span class="pre">--initial-wealth</span> <span class="pre">data</span></code> (the default: Japan’s observed wealth-by-age profile, see <a class="reference internal" href="../calibration/wealth.html#chap-wealth"><span class="std std-ref">Initial distribution of household wealth</span></a>) or <code class="docutils literal notranslate"><span class="pre">--initial-wealth</span> <span class="pre">ss</span></code> (OG-Core’s steady-state proxy).</p>
 <p>Transition-path runs use <a class="reference external" href="https://www.dask.org/">Dask</a> for parallel computation and are memory hungry. On a laptop, run them one at a time.</p>
@@ -418,6 +426,19 @@
 <span class="n">runner</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="n">time_path</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 </pre></div>
 </div>
+</section>
+<section id="phasing-in-a-later-pension-age">
+<h2>Phasing in a later pension age<a class="headerlink" href="#phasing-in-a-later-pension-age" title="Link to this heading">#</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">phase_in()</span></code> writes a schedule by birth year. This one adds a year for every two birth years, starting with people
+born in 1962, so everyone born from 1970 has a pension age of 70:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">ogjpn.pension_age</span><span class="w"> </span><span class="kn">import</span> <span class="n">phase_in</span>
+
+<span class="n">scenario</span><span class="p">[</span><span class="s2">"retirement_age"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="mi">65</span><span class="p">]</span>
+<span class="n">scenario</span><span class="p">[</span><span class="s2">"pension_regimes"</span><span class="p">]</span> <span class="o">=</span> <span class="n">phase_in</span><span class="p">(</span><span class="n">final_age</span><span class="o">=</span><span class="mi">70</span><span class="p">,</span> <span class="n">birth_years_per_step</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Use it in a transition run such as <code class="docutils literal notranslate"><span class="pre">examples/analysis_retirement_age_tpi.py</span></code>. The long-run steady state is the same for
+every schedule that ends at the same age, so <code class="docutils literal notranslate"><span class="pre">what_if.py</span></code> can’t tell them apart.</p>
 </section>
 </section>
 
@@ -491,6 +512,7 @@
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#demographic-data">Demographic data</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#running-the-model">Running the model</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#using-the-calibration-in-your-own-scripts">Using the calibration in your own scripts</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#phasing-in-a-later-pension-age">Phasing in a later pension age</a></li>
 </ul>
   </nav></div>
 

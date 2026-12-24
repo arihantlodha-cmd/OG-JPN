@@ -213,6 +213,8 @@
 <li class="toctree-l1"><a class="reference internal" href="content/calibration/taxes.html">Taxes</a></li>
 <li class="toctree-l1"><a class="reference internal" href="content/calibration/pensions.html">Public pensions and the yen anchor</a></li>
 <li class="toctree-l1"><a class="reference internal" href="content/calibration/wealth.html">Initial distribution of household wealth</a></li>
+<li class="toctree-l1"><a class="reference internal" href="content/calibration/earnings.html">Earnings by age and group</a></li>
+<li class="toctree-l1"><a class="reference internal" href="content/calibration/work_by_age.html">Work in old age</a></li>
 <li class="toctree-l1"><a class="reference internal" href="content/calibration/validation.html">Validation against Japan</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Policy results</span></p>
@@ -343,6 +345,7 @@
  | <a href="#N"><strong>N</strong></a>
  | <a href="#O"><strong>O</strong></a>
  | <a href="#P"><strong>P</strong></a>
+ | <a href="#S"><strong>S</strong></a>
  | <a href="#T"><strong>T</strong></a>
  | <a href="#U"><strong>U</strong></a>
  
@@ -404,17 +407,25 @@
 <h2 id="G">G</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="content/api/public_api.html#ogjpn.work_by_age.get_chi_n">get_chi_n() (in module ogjpn.work_by_age)</a>
+</li>
       <li><a href="content/api/public_api.html#ogjpn.calibrate.Calibration.get_dict">get_dict() (ogjpn.calibrate.Calibration method)</a>
 </li>
-      <li><a href="content/api/public_api.html#ogjpn.wealth.get_initial_hhwealth_dist">get_initial_hhwealth_dist() (in module ogjpn.wealth)</a>
+      <li><a href="content/api/public_api.html#ogjpn.earnings.get_e">get_e() (in module ogjpn.earnings)</a>
+</li>
+      <li><a href="content/api/public_api.html#ogjpn.work_by_age.get_factors">get_factors() (in module ogjpn.work_by_age)</a>
 </li>
   </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="content/api/public_api.html#ogjpn.wealth.get_initial_hhwealth_dist">get_initial_hhwealth_dist() (in module ogjpn.wealth)</a>
+</li>
       <li><a href="content/api/public_api.html#ogjpn.macro_params.get_macro_params">get_macro_params() (in module ogjpn.macro_params)</a>
 </li>
       <li><a href="content/api/public_api.html#ogjpn.pension_params.get_pension_params">get_pension_params() (in module ogjpn.pension_params)</a>
 </li>
       <li><a href="content/api/public_api.html#ogjpn.tax_params.get_tax_params">get_tax_params() (in module ogjpn.tax_params)</a>
+</li>
+      <li><a href="content/api/public_api.html#ogjpn.earnings.gini">gini() (in module ogjpn.earnings)</a>
 </li>
   </ul></td>
 </tr></table>
@@ -452,6 +463,8 @@
 </li>
         <li><a href="content/api/public_api.html#module-ogjpn.constants">ogjpn.constants</a>
 </li>
+        <li><a href="content/api/public_api.html#module-ogjpn.earnings">ogjpn.earnings</a>
+</li>
         <li><a href="content/api/public_api.html#module-ogjpn.income_tax">ogjpn.income_tax</a>
 </li>
         <li><a href="content/api/public_api.html#module-ogjpn.macro_params">ogjpn.macro_params</a>
@@ -463,6 +476,8 @@
         <li><a href="content/api/public_api.html#module-ogjpn.tax_params">ogjpn.tax_params</a>
 </li>
         <li><a href="content/api/public_api.html#module-ogjpn.wealth">ogjpn.wealth</a>
+</li>
+        <li><a href="content/api/public_api.html#module-ogjpn.work_by_age">ogjpn.work_by_age</a>
 </li>
       </ul></li>
   </ul></td>
@@ -495,6 +510,13 @@
 
       <ul>
         <li><a href="content/api/public_api.html#module-ogjpn.constants">module</a>
+</li>
+      </ul></li>
+      <li>
+    ogjpn.earnings
+
+      <ul>
+        <li><a href="content/api/public_api.html#module-ogjpn.earnings">module</a>
 </li>
       </ul></li>
       <li>
@@ -541,6 +563,13 @@
         <li><a href="content/api/public_api.html#module-ogjpn.wealth">module</a>
 </li>
       </ul></li>
+      <li>
+    ogjpn.work_by_age
+
+      <ul>
+        <li><a href="content/api/public_api.html#module-ogjpn.work_by_age">module</a>
+</li>
+      </ul></li>
   </ul></td>
 </tr></table>
 
@@ -550,10 +579,26 @@
       <li><a href="content/api/public_api.html#ogjpn.reporting.path">path() (in module ogjpn.reporting)</a>
 </li>
   </ul></td>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="content/api/public_api.html#ogjpn.earnings.pay_by_age">pay_by_age() (in module ogjpn.earnings)</a>
+</li>
+  </ul></td>
+</tr></table>
+
+<h2 id="S">S</h2>
+<table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="content/api/public_api.html#ogjpn.earnings.survey_gini">survey_gini() (in module ogjpn.earnings)</a>
+</li>
+  </ul></td>
 </tr></table>
 
 <h2 id="T">T</h2>
 <table style="width: 100%" class="indextable genindextable"><tr>
+  <td style="width: 33%; vertical-align: top;"><ul>
+      <li><a href="content/api/public_api.html#ogjpn.work_by_age.targets">targets() (in module ogjpn.work_by_age)</a>
+</li>
+  </ul></td>
   <td style="width: 33%; vertical-align: top;"><ul>
       <li><a href="content/api/public_api.html#ogjpn.income_tax.to_model_units">to_model_units() (in module ogjpn.income_tax)</a>
 </li>

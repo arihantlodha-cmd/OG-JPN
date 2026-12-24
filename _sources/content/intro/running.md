@@ -29,11 +29,14 @@ Japan's fertility, mortality, and population come from the UN World Population P
 
 | Command | What it does | Time (Apple-silicon laptop) |
 |---|---|---|
+| `python examples/what_if.py --pension-age 70` | long-run effect of a pension age, consumption tax or benefit change | about a minute |
 | `python examples/run_ogjpn_ss.py` | solve and validate the steady state | ~10 seconds |
 | `python examples/run_ogjpn_tpi.py` | solve the baseline transition path | ~4-6 minutes |
 | `python examples/analysis_consumption_tax.py` | consumption-tax reform, steady state | under a minute |
 | `python examples/analysis_consumption_tax_tpi.py` | consumption-tax reform, transition | ~15-25 minutes |
 | `python -m pytest tests/` | calibration tests (no network, no solve) | seconds |
+
+`what_if.py` takes `--pension-age`, `--consumption-tax` and `--benefits`, alone or together, and `--earnings japan` for Japanese earnings profiles ({doc}`../calibration/earnings`).
 
 The pension-age (`analysis_retirement_age*.py`) and replacement-rate (`analysis_replacement_rate*.py`) reforms follow the same pattern.
 
@@ -57,3 +60,18 @@ update_specs(p, Calibration(p).get_dict())
 p.baseline_dir = p.output_base = "./OUTPUT_BASELINE"
 runner(p, time_path=False)
 ```
+
+## Phasing in a later pension age
+
+`phase_in()` writes a schedule by birth year. This one adds a year for every two birth years, starting with people
+born in 1962, so everyone born from 1970 has a pension age of 70:
+
+```python
+from ogjpn.pension_age import phase_in
+
+scenario["retirement_age"] = [65]
+scenario["pension_regimes"] = phase_in(final_age=70, birth_years_per_step=2)
+```
+
+Use it in a transition run such as `examples/analysis_retirement_age_tpi.py`. The long-run steady state is the same for
+every schedule that ends at the same age, so `what_if.py` can't tell them apart.
