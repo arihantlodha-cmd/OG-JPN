@@ -191,8 +191,12 @@ class Calibration:
 
         self.work_params = {}
         if old_age_work == "japan":
-            # chi_n has one row per period; the default is the same in all.
-            chi_n = np.atleast_2d(np.asarray(p.chi_n))[0]
+            # The default chi_n is the same in every period and, in OG-Core
+            # versions that let it vary by income group, in every group.
+            chi_n = np.asarray(p.chi_n)
+            if chi_n.ndim == 3:
+                chi_n = chi_n[:, :, 0]
+            chi_n = np.atleast_2d(chi_n)[0]
             self.work_params["chi_n"] = work_by_age.get_chi_n(
                 chi_n, earnings_profiles
             ).tolist()

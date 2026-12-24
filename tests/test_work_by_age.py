@@ -37,13 +37,22 @@ def test_bad_inputs():
         Calibration(Specifications(), use_demographics=False, old_age_work="us")
 
 
+def by_age(p):
+    # newer OG-Core versions also store chi_n by income group
+    chi_n = np.asarray(p.chi_n)
+    if chi_n.ndim == 3:
+        assert np.all(chi_n == chi_n[:, :, :1])
+        chi_n = chi_n[:, :, 0]
+    return np.atleast_2d(chi_n)
+
+
 def test_calibration_option():
     p = Specifications()
-    before = np.atleast_2d(p.chi_n)[0].copy()
+    before = by_age(p)[0].copy()
     off = Calibration(p, use_demographics=False).get_dict()
     assert "chi_n" not in off
     on = Calibration(p, use_demographics=False, old_age_work="japan")
     update_specs(p, on.get_dict())
-    after = np.atleast_2d(p.chi_n)
+    after = by_age(p)
     assert np.allclose(after[0], before * work_by_age.get_factors())
     assert np.allclose(after, after[0])
